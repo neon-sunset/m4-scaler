@@ -1,0 +1,1349 @@
+$ sw_vers
+ProductName:		macOS
+ProductVersion:		27.3
+BuildVersion:		26C62
+$ sysctl -n machdep.cpu.brand_string hw.model
+Apple M4 Max
+Mac16,6
+$ /usr/bin/python3 hardware.py
+AppleM2ScalerCSCDriver NumScalers=2
+scaler0 revision=21 MSR0_ASE_CORE=0x83 parent=MSR0=0x82
+scaler1 revision=21 MSR1_ASE_CORE=0xf9 parent=MSR1=0xf8
+PMGR 0x9b=VENC0_DMA
+"IOSurfaceAcceleratorASEApiVersion"=2
+"IOSurfaceAcceleratorCapabilitiesDirectionalScaling"=1
+"IOSurfaceAcceleratorCapabilitiesDirectionalScalingRatio"=2
+"IOSurfaceAcceleratorCapabilitiesEnhancement"=1
+"IOSurfaceAcceleratorCapabilitiesMinAseSourceWidth"=32
+"IOSurfaceAcceleratorCapabilitiesMinAseSourceHeight"=32
+"IOSurfaceAcceleratorFilterHorizontalTapsCount"=15
+"IOSurfaceAcceleratorFilterVerticalTapsCount"=9
+"kSurfaceAcceleratorCapabilitiesHistogramValues"=128
+IosaDPEControlMSR21=2
+AppleM2ScalerCSCHalMSR20=2
+M2ScalerScalingASEControlMSR20=2
+IosaColorManagerMSR20=2
+DEV072 MSR0
+DEV073 MSR0_ASE_CORE
+DEV127 MSR1
+DEV128 MSR1_ASE_CORE
+CLK183 MSR0
+CLK188 MSR1
+PWR295 MSR0
+PWR296 MSR0_ASE
+PWR337 MSR1
+PWR338 MSR1_ASE
+$ ./scaler check
+BGRA 1x dir=0 outside=0/4032 worst=0
+BGRA 1x dir=1 outside=3654/4032 worst=48
+BGRA 2x dir=0 outside=3778/4032 worst=33
+BGRA 2x dir=1 outside=0/4032 worst=0
+420v 1x dir=0 outside=0/4032 worst=0
+420v 1x dir=1 outside=3540/4032 worst=7
+420v 2x dir=0 outside=3660/4032 worst=4
+420v 2x dir=1 outside=0/4032 worst=0
+420v 1x dir=0 toggling_enhance_changed=75098/8294400 max_abs_delta=4 228->227 229->228 230->228 231->229 232->229 233->230 234->230 235->231
+420v 1x dir=1 toggling_enhance_changed=2796064/8294400 max_abs_delta=39
+$ ./scaler enhance-rgb 1
+transfer failed (0xe00002c2)
+$ ./scaler dir-down 1
+transfer failed (0xe00002c2)
+$ ./observe sleep 1
+System-wide deltas over 1.0072 s (includes process startup and exit)
+ScalerUsage_0=0 ScalerLoad_0=0
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=24271936
+DEV073=24271944
+DEV127=24272264
+DEV128=24272264
+CLK183=0
+CLK188=0
+PWR295=0
+PWR296=0
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=24126525 nJ (23.95 mW)
+GPUPH non-OFF=4.36%
+scaler0 0 IRQs=0
+scaler1 0 IRQs=0
+$ ./observe ./scaler plain 301 1
+plain 1920x1080 BGRA -> 3840x2160 BGRA streams=1 frames=301 fps=333.07 p50_ms=2.965 p95_ms=3.204 p99_ms=3.300
+edge 64 64 64 64 64 59 64 146 192 193 192 192 192 192 192 192 vertical=59..193 sloped=56..194
+System-wide deltas over 0.9697 s (includes process startup and exit)
+ScalerUsage_0=317 ScalerLoad_0=2639692800
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1359880
+DEV073=23370824
+DEV127=23371144
+DEV128=23371144
+CLK183=22090560
+CLK188=0
+PWR295=21795432
+PWR296=0
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=26169004 nJ (26.99 mW)
+GPUPH non-OFF=5.21%
+scaler0 0 IRQs=317
+scaler1 0 IRQs=0
+$ ./observe ./scaler dir 301 1
+dir 1920x1080 BGRA -> 3840x2160 BGRA streams=1 frames=301 fps=290.33 p50_ms=3.413 p95_ms=3.619 p99_ms=3.870
+edge 64 64 64 64 64 64 64 146 192 192 192 192 192 192 192 192 vertical=64..192 sloped=64..192
+System-wide deltas over 1.1077 s (includes process startup and exit)
+ScalerUsage_0=317 ScalerLoad_0=2629324800
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1327160
+DEV073=2445904
+DEV127=26678280
+DEV128=26678280
+CLK183=25455784
+CLK188=0
+PWR295=25067880
+PWR296=24194408
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=28547722 nJ (25.77 mW)
+GPUPH non-OFF=4.89%
+scaler0 0 IRQs=317
+scaler1 0 IRQs=0
+$ ./observe ./scaler dir 301 2
+dir 1920x1080 BGRA -> 3840x2160 BGRA streams=2 frames=602 fps=562.61 p50_ms=3.538 p95_ms=3.730 p99_ms=3.952
+edge 64 64 64 64 64 64 64 146 192 192 192 192 192 192 192 192 vertical=64..192 sloped=64..192
+System-wide deltas over 1.1526 s (includes process startup and exit)
+ScalerUsage_0=317 ScalerLoad_0=2629324800
+ScalerUsage_1=317 ScalerLoad_1=2629324800
+DEV072=2061384
+DEV073=3375320
+DEV127=2067200
+DEV128=3414016
+CLK183=25802576
+CLK188=25795544
+PWR295=25411488
+PWR296=24345360
+PWR337=25409048
+PWR338=24306656
+MSR=0 mJ (no change)
+GPU Energy=38533305 nJ (33.43 mW)
+GPUPH non-OFF=5.46%
+scaler0 0 IRQs=317
+scaler1 0 IRQs=317
+$ ./observe ./scaler dir-fast 301 1
+dir-fast 1920x1080 BGRA -> 3840x2160 BGRA streams=1 frames=301 fps=289.49 p50_ms=3.413 p95_ms=3.652 p99_ms=3.904
+edge 64 64 64 64 64 64 64 146 192 192 192 192 192 192 192 192 vertical=64..192 sloped=64..192
+System-wide deltas over 1.1089 s (includes process startup and exit)
+ScalerUsage_0=317 ScalerLoad_0=2629324800
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1290032
+DEV073=2570224
+DEV127=26703912
+DEV128=26703912
+CLK183=25518656
+CLK188=0
+PWR295=25130816
+PWR296=24095936
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=29670780 nJ (26.76 mW)
+GPUPH non-OFF=5.49%
+scaler0 0 IRQs=317
+scaler1 0 IRQs=0
+$ ./observe ./scaler dir-coded 301 1
+dir-coded 1920x1080 BGRA -> 3840x2160 BGRA streams=1 frames=301 fps=289.06 p50_ms=3.423 p95_ms=3.648 p99_ms=3.730
+edge 64 64 64 64 64 64 64 128 192 192 192 192 192 192 192 192 vertical=64..192 sloped=64..192
+System-wide deltas over 1.1169 s (includes process startup and exit)
+ScalerUsage_0=317 ScalerLoad_0=2629324800
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1443784
+DEV073=2691024
+DEV127=26916696
+DEV128=26916704
+CLK183=25577552
+CLK188=0
+PWR295=25189280
+PWR296=24187632
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=27211912 nJ (24.36 mW)
+GPUPH non-OFF=4.88%
+scaler0 0 IRQs=317
+scaler1 0 IRQs=0
+$ ./observe ./scaler vt 301 1
+vt 1920x1080 420v -> 3840x2160 420v streams=1 frames=301 fps=335.00 p50_ms=2.958 p95_ms=3.161 p99_ms=3.266
+edge 64 64 64 64 64 63 61 90 166 195 193 192 192 192 192 192 vertical=61..195 sloped=58..198
+System-wide deltas over 1.0073 s (includes process startup and exit)
+ScalerUsage_0=317 ScalerLoad_0=2629324800
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=2635952
+DEV073=24264592
+DEV127=24264736
+DEV128=24264736
+CLK183=21705848
+CLK188=0
+PWR295=21419608
+PWR296=0
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=31009761 nJ (30.79 mW)
+GPUPH non-OFF=5.01%
+scaler0 0 IRQs=317
+scaler1 0 IRQs=0
+$ ./observe ./scaler plain-y 301 1
+plain-y 1920x1080 420v -> 3840x2160 420v streams=1 frames=301 fps=340.76 p50_ms=2.916 p95_ms=3.056 p99_ms=3.095
+edge 64 64 64 64 64 62 64 128 192 194 192 192 192 192 192 192 vertical=62..194 sloped=61..195
+System-wide deltas over 0.9444 s (includes process startup and exit)
+ScalerUsage_0=317 ScalerLoad_0=2629324800
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1192024
+DEV073=22757880
+DEV127=22758160
+DEV128=22758160
+CLK183=21643168
+CLK188=0
+PWR295=21357536
+PWR296=0
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=34356198 nJ (36.38 mW)
+GPUPH non-OFF=5.98%
+scaler0 0 IRQs=317
+scaler1 0 IRQs=0
+$ ./observe ./scaler dir-y 301 1
+dir-y 1920x1080 420v -> 3840x2160 420v streams=1 frames=301 fps=303.84 p50_ms=3.258 p95_ms=3.421 p99_ms=3.438
+edge 64 64 64 64 64 64 64 128 192 192 192 192 192 192 192 192 vertical=64..192 sloped=64..192
+System-wide deltas over 1.0573 s (includes process startup and exit)
+ScalerUsage_0=317 ScalerLoad_0=2629324800
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1195936
+DEV073=1868256
+DEV127=25468824
+DEV128=25468824
+CLK183=24374960
+CLK188=0
+PWR295=23995848
+PWR296=23562464
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=49538636 nJ (46.85 mW)
+GPUPH non-OFF=8.42%
+scaler0 0 IRQs=317
+scaler1 0 IRQs=0
+$ ./observe ./scaler both 301 1
+both 1920x1080 420v -> 3840x2160 420v streams=1 frames=301 fps=282.69 p50_ms=3.501 p95_ms=3.726 p99_ms=3.882
+edge 64 64 64 64 64 64 64 128 192 192 192 192 192 192 192 192 vertical=64..192 sloped=64..192
+System-wide deltas over 1.1380 s (includes process startup and exit)
+ScalerUsage_0=317 ScalerLoad_0=2629324800
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1481152
+DEV073=2590216
+DEV127=27410816
+DEV128=27410824
+CLK183=26031872
+CLK188=0
+PWR295=25652432
+PWR296=24782440
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=80404599 nJ (70.65 mW)
+GPUPH non-OFF=11.05%
+scaler0 0 IRQs=317
+scaler1 0 IRQs=0
+$ ./observe ./scaler copy 301 1
+copy 3840x2160 420v -> 3840x2160 420v streams=1 frames=301 fps=337.82 p50_ms=2.939 p95_ms=3.209 p99_ms=3.357
+edge 64 64 64 64 64 64 64 64 192 192 192 192 192 192 192 192 vertical=64..192 sloped=64..192
+changed_Y=0/8294400 (0.000%) max_abs_delta=0 bands=0,0,0,0
+System-wide deltas over 0.9715 s (includes process startup and exit)
+ScalerUsage_0=317 ScalerLoad_0=2629324800
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1948008
+DEV073=23441504
+DEV127=23442192
+DEV128=23442200
+CLK183=21571896
+CLK188=0
+PWR295=21281240
+PWR296=0
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=66612328 nJ (68.57 mW)
+GPUPH non-OFF=13.15%
+scaler0 0 IRQs=317
+scaler1 0 IRQs=0
+$ ./observe ./scaler enhance 301 1
+enhance 3840x2160 420v -> 3840x2160 420v streams=1 frames=301 fps=289.53 p50_ms=3.414 p95_ms=3.683 p99_ms=4.300
+edge 64 64 64 64 64 64 64 64 192 192 192 192 192 192 192 192 vertical=64..192 sloped=64..192
+changed_Y=75098/8294400 (0.905%) max_abs_delta=4 bands=0,0,75098,0
+System-wide deltas over 1.1188 s (includes process startup and exit)
+ScalerUsage_0=317 ScalerLoad_0=2629324800
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1753352
+DEV073=3419384
+DEV127=26946360
+DEV128=26946352
+CLK183=25296232
+CLK188=0
+PWR295=24914008
+PWR296=23489256
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=98296013 nJ (87.86 mW)
+GPUPH non-OFF=8.38%
+scaler0 0 IRQs=317
+scaler1 0 IRQs=0
+$ ./observe ./scaler enhance-ne 301 1
+enhance-ne 3840x2160 420v -> 3840x2160 420v streams=1 frames=301 fps=293.99 p50_ms=3.347 p95_ms=3.604 p99_ms=3.773
+edge 64 64 64 64 64 64 64 64 192 192 192 192 192 192 192 192 vertical=64..192 sloped=64..192
+changed_Y=75098/8294400 (0.905%) max_abs_delta=4 bands=0,0,75098,0
+System-wide deltas over 1.1111 s (includes process startup and exit)
+ScalerUsage_0=317 ScalerLoad_0=2629324800
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1935736
+DEV073=3272016
+DEV127=26781696
+DEV128=26781712
+CLK183=24949400
+CLK188=0
+PWR295=24563480
+PWR296=23471128
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=115294190 nJ (103.76 mW)
+GPUPH non-OFF=14.10%
+scaler0 0 IRQs=317
+scaler1 0 IRQs=0
+$ ./observe ./scaler dir-1x 101 1
+dir-1x 3840x2160 420v -> 3840x2160 420v streams=1 frames=101 fps=76.90 p50_ms=12.956 p95_ms=13.247 p99_ms=13.361
+edge 64 64 64 64 64 64 60 75 181 196 192 192 192 192 192 192 vertical=60..196 sloped=60..196
+changed_Y=3819675/8294400 (46.051%) max_abs_delta=86 bands=2160,9061,2040191,1768263
+System-wide deltas over 1.5516 s (includes process startup and exit)
+ScalerUsage_0=117 ScalerLoad_0=970444800
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1270384
+DEV073=1881608
+DEV127=37334456
+DEV128=37334464
+CLK183=36107864
+CLK188=0
+PWR295=35943424
+PWR296=35438360
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=147827665 nJ (95.27 mW)
+GPUPH non-OFF=11.77%
+scaler0 0 IRQs=117
+scaler1 0 IRQs=0
+$ ./observe ./scaler both-1x 101 1
+both-1x 3840x2160 420v -> 3840x2160 420v streams=1 frames=101 fps=70.30 p50_ms=14.178 p95_ms=14.498 p99_ms=15.082
+edge 64 64 64 64 64 64 60 75 181 196 192 192 192 192 192 192 vertical=60..196 sloped=57..199
+changed_Y=3887596/8294400 (46.870%) max_abs_delta=91 bands=2160,9051,2041482,1834903
+System-wide deltas over 1.6837 s (includes process startup and exit)
+ScalerUsage_0=117 ScalerLoad_0=970444800
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1203280
+DEV073=2310640
+DEV127=40507008
+DEV128=40507016
+CLK183=39347312
+CLK188=0
+PWR295=39185592
+PWR296=38182384
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=193425299 nJ (114.88 mW)
+GPUPH non-OFF=15.59%
+scaler0 0 IRQs=117
+scaler1 0 IRQs=0
+$ ./observe ./scaler both-1x 101 2
+both-1x 3840x2160 420v -> 3840x2160 420v streams=2 frames=202 fps=140.53 p50_ms=14.119 p95_ms=14.587 p99_ms=15.564
+edge 64 64 64 64 64 64 60 75 181 196 192 192 192 192 192 192 vertical=60..196 sloped=57..199
+changed_Y=3887596/8294400 (46.870%) max_abs_delta=91 bands=2160,9051,2041482,1834903
+System-wide deltas over 1.7026 s (includes process startup and exit)
+ScalerUsage_0=117 ScalerLoad_0=970444800
+ScalerUsage_1=117 ScalerLoad_1=970444800
+DEV072=1816336
+DEV073=2760648
+DEV127=1805432
+DEV128=2761688
+CLK183=39187448
+CLK188=39197424
+PWR295=39022440
+PWR296=38184552
+PWR337=39035776
+PWR338=38183768
+MSR=0 mJ (no change)
+GPU Energy=229106833 nJ (134.56 mW)
+GPUPH non-OFF=13.97%
+scaler0 0 IRQs=117
+scaler1 0 IRQs=117
+$ ./observe ./scaler down 601 1
+down 3840x2160 BGRA -> 1920x1080 420v streams=1 frames=601 fps=556.46 p50_ms=1.794 p95_ms=2.052 p99_ms=2.169
+edge 71 71 71 71 71 71 71 64 174 185 181 181 181 181 181 181 vertical=64..185 sloped=47..185
+System-wide deltas over 1.1360 s (includes process startup and exit)
+ScalerUsage_0=617 ScalerLoad_0=5117644800
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=2733872
+DEV073=27432136
+DEV127=27432536
+DEV128=27432544
+CLK183=24852152
+CLK188=0
+PWR295=24282952
+PWR296=0
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=180756635 nJ (159.12 mW)
+GPUPH non-OFF=17.55%
+scaler0 0 IRQs=617
+scaler1 0 IRQs=0
+$ ./observe ./scaler crop 3001 1
+crop 200x180 BGRA -> 400x360 BGRA streams=1 frames=3001 fps=5773.04 p50_ms=0.168 p95_ms=0.206 p99_ms=0.231
+edge 64 64 64 64 64 64 65 146 192 192 192 192 192 192 192 192 vertical=64..192 sloped=64..192
+System-wide deltas over 0.5354 s (includes process startup and exit)
+ScalerUsage_0=3017 ScalerLoad_0=434448000
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=3031592
+DEV073=6737016
+DEV127=12954656
+DEV128=12954656
+CLK183=10617408
+CLK188=0
+PWR295=8059848
+PWR296=5858944
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=70032332 nJ (130.79 mW)
+GPUPH non-OFF=17.30%
+scaler0 0 IRQs=3017
+scaler1 0 IRQs=0
+$ ./observe ./scaler hist 1001 1
+hist 1920x1080 BGRA -> 1920x1080 BGRA streams=1 frames=1001 fps=989.45 p50_ms=0.890 p95_ms=1.664 p99_ms=1.937
+edge 64 64 64 64 64 64 64 64 192 192 192 192 192 192 192 192 vertical=64..192 sloped=64..192
+histogram=3x128 sum_per_channel=2073600 verified_every_frame
+System-wide deltas over 1.0452 s (includes process startup and exit)
+ScalerUsage_0=1017 ScalerLoad_0=2108851200
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=2990704
+DEV073=25208608
+DEV127=25209864
+DEV128=25209872
+CLK183=22437040
+CLK188=0
+PWR295=21625440
+PWR296=0
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=111357671 nJ (106.54 mW)
+GPUPH non-OFF=14.75%
+scaler0 0 IRQs=1017
+scaler1 0 IRQs=0
+$ ./observe ./scaler roi 1501 1
+roi 1920x1080 BGRA -> 960x540 BGRA streams=1 frames=1501 fps=1327.32 p50_ms=0.686 p95_ms=1.103 p99_ms=1.353
+edge 64 64 64 64 64 64 64 56 184 197 192 192 192 192 192 192 vertical=56..197 sloped=36..197
+histogram=3x128 sum_per_channel=38400 verified_every_frame
+System-wide deltas over 1.1570 s (includes process startup and exit)
+ScalerUsage_0=1517 ScalerLoad_0=3145651200
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=4299912
+DEV073=27872480
+DEV127=27873352
+DEV128=27873352
+CLK183=23894720
+CLK188=0
+PWR295=22701768
+PWR296=0
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=15669394 nJ (13.54 mW)
+GPUPH non-OFF=1.95%
+scaler0 0 IRQs=1517
+scaler1 0 IRQs=0
+$ ./observe sleep 1
+System-wide deltas over 1.0077 s (includes process startup and exit)
+ScalerUsage_0=0 ScalerLoad_0=0
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=24303336
+DEV073=24303344
+DEV127=24303624
+DEV128=24303640
+CLK183=0
+CLK188=0
+PWR295=0
+PWR296=0
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=17366265 nJ (17.23 mW)
+GPUPH non-OFF=2.53%
+scaler0 0 IRQs=0
+scaler1 0 IRQs=0
+$ ./observe ./scaler roi 1501 1
+roi 1920x1080 BGRA -> 960x540 BGRA streams=1 frames=1501 fps=1321.05 p50_ms=0.688 p95_ms=1.097 p99_ms=1.306
+edge 64 64 64 64 64 64 64 56 184 197 192 192 192 192 192 192 vertical=56..197 sloped=36..197
+histogram=3x128 sum_per_channel=38400 verified_every_frame
+System-wide deltas over 1.1599 s (includes process startup and exit)
+ScalerUsage_0=1517 ScalerLoad_0=3145651200
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=4542904
+DEV073=27934776
+DEV127=27935096
+DEV128=27935096
+CLK183=23726816
+CLK188=0
+PWR295=22487088
+PWR296=0
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=70189133 nJ (60.51 mW)
+GPUPH non-OFF=8.58%
+scaler0 0 IRQs=1517
+scaler1 0 IRQs=0
+$ ./observe ./scaler hist 1001 1
+hist 1920x1080 BGRA -> 1920x1080 BGRA streams=1 frames=1001 fps=1003.82 p50_ms=0.937 p95_ms=1.314 p99_ms=1.574
+edge 64 64 64 64 64 64 64 64 192 192 192 192 192 192 192 192 vertical=64..192 sloped=64..192
+histogram=3x128 sum_per_channel=2073600 verified_every_frame
+System-wide deltas over 1.0294 s (includes process startup and exit)
+ScalerUsage_0=1017 ScalerLoad_0=2108851200
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=3686368
+DEV073=24803056
+DEV127=24803080
+DEV128=24803080
+CLK183=21355632
+CLK188=0
+PWR295=20471032
+PWR296=0
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=206470263 nJ (200.56 mW)
+GPUPH non-OFF=19.26%
+scaler0 0 IRQs=1017
+scaler1 0 IRQs=0
+$ ./observe ./scaler crop 3001 1
+crop 200x180 BGRA -> 400x360 BGRA streams=1 frames=3001 fps=5794.77 p50_ms=0.167 p95_ms=0.201 p99_ms=0.225
+edge 64 64 64 64 64 64 65 146 192 192 192 192 192 192 192 192 vertical=64..192 sloped=64..192
+System-wide deltas over 0.5320 s (includes process startup and exit)
+ScalerUsage_0=3017 ScalerLoad_0=434448000
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=2920112
+DEV073=6649648
+DEV127=12862544
+DEV128=12862560
+CLK183=10653288
+CLK188=0
+PWR295=8027920
+PWR296=5853872
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=46932649 nJ (88.22 mW)
+GPUPH non-OFF=12.50%
+scaler0 0 IRQs=3017
+scaler1 0 IRQs=0
+$ ./observe ./scaler down 601 1
+down 3840x2160 BGRA -> 1920x1080 420v streams=1 frames=601 fps=590.30 p50_ms=1.645 p95_ms=1.936 p99_ms=2.079
+edge 71 71 71 71 71 71 71 64 174 185 181 181 181 181 181 181 vertical=64..185 sloped=47..185
+System-wide deltas over 1.0834 s (includes process startup and exit)
+ScalerUsage_0=617 ScalerLoad_0=5117644800
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=2559312
+DEV073=26131032
+DEV127=26131776
+DEV128=26131792
+CLK183=23720464
+CLK188=0
+PWR295=23170904
+PWR296=0
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=150015768 nJ (138.47 mW)
+GPUPH non-OFF=16.44%
+scaler0 0 IRQs=617
+scaler1 0 IRQs=0
+$ ./observe ./scaler both-1x 101 2
+both-1x 3840x2160 420v -> 3840x2160 420v streams=2 frames=202 fps=140.13 p50_ms=14.202 p95_ms=14.630 p99_ms=15.254
+edge 64 64 64 64 64 64 60 75 181 196 192 192 192 192 192 192 vertical=60..196 sloped=57..199
+changed_Y=3887596/8294400 (46.870%) max_abs_delta=91 bands=2160,9051,2041482,1834903
+System-wide deltas over 1.7133 s (includes process startup and exit)
+ScalerUsage_0=117 ScalerLoad_0=970444800
+ScalerUsage_1=117 ScalerLoad_1=970444800
+DEV072=1815080
+DEV073=3036384
+DEV127=1811776
+DEV128=3036208
+CLK183=39441368
+CLK188=39443728
+PWR295=39276824
+PWR296=38161680
+PWR337=39282776
+PWR338=38161928
+MSR=0 mJ (no change)
+GPU Energy=139357941 nJ (81.34 mW)
+GPUPH non-OFF=10.86%
+scaler0 0 IRQs=117
+scaler1 0 IRQs=117
+$ ./observe ./scaler both-1x 101 1
+both-1x 3840x2160 420v -> 3840x2160 420v streams=1 frames=101 fps=70.79 p50_ms=14.132 p95_ms=14.368 p99_ms=14.567
+edge 64 64 64 64 64 64 60 75 181 196 192 192 192 192 192 192 vertical=60..196 sloped=57..199
+changed_Y=3887596/8294400 (46.870%) max_abs_delta=91 bands=2160,9051,2041482,1834903
+System-wide deltas over 1.6777 s (includes process startup and exit)
+ScalerUsage_0=117 ScalerLoad_0=970444800
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1264552
+DEV073=2197312
+DEV127=40372216
+DEV128=40372216
+CLK183=39152896
+CLK188=0
+PWR295=38985472
+PWR296=38160800
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=187402151 nJ (111.70 mW)
+GPUPH non-OFF=11.42%
+scaler0 0 IRQs=117
+scaler1 0 IRQs=0
+$ ./observe ./scaler dir-1x 101 1
+dir-1x 3840x2160 420v -> 3840x2160 420v streams=1 frames=101 fps=76.31 p50_ms=13.106 p95_ms=13.310 p99_ms=13.396
+edge 64 64 64 64 64 64 60 75 181 196 192 192 192 192 192 192 vertical=60..196 sloped=60..196
+changed_Y=3819675/8294400 (46.051%) max_abs_delta=86 bands=2160,9061,2040191,1768263
+System-wide deltas over 1.5640 s (includes process startup and exit)
+ScalerUsage_0=117 ScalerLoad_0=970444800
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1368336
+DEV073=2195680
+DEV127=37642864
+DEV128=37642872
+CLK183=36315624
+CLK188=0
+PWR295=36161664
+PWR296=35432816
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=15840486 nJ (10.13 mW)
+GPUPH non-OFF=1.73%
+scaler0 0 IRQs=117
+scaler1 0 IRQs=0
+$ ./observe ./scaler enhance-ne 301 1
+enhance-ne 3840x2160 420v -> 3840x2160 420v streams=1 frames=301 fps=291.24 p50_ms=3.406 p95_ms=3.615 p99_ms=3.755
+edge 64 64 64 64 64 64 64 64 192 192 192 192 192 192 192 192 vertical=64..192 sloped=64..192
+changed_Y=75098/8294400 (0.905%) max_abs_delta=4 bands=0,0,75098,0
+System-wide deltas over 1.1161 s (includes process startup and exit)
+ScalerUsage_0=317 ScalerLoad_0=2629324800
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1711648
+DEV073=3217312
+DEV127=26883888
+DEV128=26883896
+CLK183=25274560
+CLK188=0
+PWR295=24895152
+PWR296=23628752
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=0 nJ (no change)
+GPUPH non-OFF=1.90%
+scaler0 0 IRQs=317
+scaler1 0 IRQs=0
+$ ./observe ./scaler enhance 301 1
+enhance 3840x2160 420v -> 3840x2160 420v streams=1 frames=301 fps=293.52 p50_ms=3.380 p95_ms=3.591 p99_ms=3.846
+edge 64 64 64 64 64 64 64 64 192 192 192 192 192 192 192 192 vertical=64..192 sloped=64..192
+changed_Y=75098/8294400 (0.905%) max_abs_delta=4 bands=0,0,75098,0
+System-wide deltas over 1.1051 s (includes process startup and exit)
+ScalerUsage_0=317 ScalerLoad_0=2629324800
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1591600
+DEV073=2912744
+DEV127=26617624
+DEV128=26617632
+CLK183=25127824
+CLK188=0
+PWR295=24748568
+PWR296=23666728
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=13558419 nJ (12.27 mW)
+GPUPH non-OFF=1.77%
+scaler0 0 IRQs=317
+scaler1 0 IRQs=0
+$ ./observe ./scaler copy 301 1
+copy 3840x2160 420v -> 3840x2160 420v streams=1 frames=301 fps=343.43 p50_ms=2.879 p95_ms=3.072 p99_ms=3.217
+edge 64 64 64 64 64 64 64 64 192 192 192 192 192 192 192 192 vertical=64..192 sloped=64..192
+changed_Y=0/8294400 (0.000%) max_abs_delta=0 bands=0,0,0,0
+System-wide deltas over 0.9473 s (includes process startup and exit)
+ScalerUsage_0=317 ScalerLoad_0=2629324800
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1546312
+DEV073=22828016
+DEV127=22828256
+DEV128=22828264
+CLK183=21358808
+CLK188=0
+PWR295=21073080
+PWR296=0
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=12686468 nJ (13.39 mW)
+GPUPH non-OFF=1.79%
+scaler0 0 IRQs=317
+scaler1 0 IRQs=0
+$ ./observe ./scaler both 301 1
+both 1920x1080 420v -> 3840x2160 420v streams=1 frames=301 fps=279.49 p50_ms=3.567 p95_ms=3.747 p99_ms=3.866
+edge 64 64 64 64 64 64 64 128 192 192 192 192 192 192 192 192 vertical=64..192 sloped=64..192
+System-wide deltas over 1.1492 s (includes process startup and exit)
+ScalerUsage_0=317 ScalerLoad_0=2629324800
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1430368
+DEV073=2711744
+DEV127=27682184
+DEV128=27682192
+CLK183=26352696
+CLK188=0
+PWR295=25977704
+PWR296=24932344
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=26430784 nJ (23.00 mW)
+GPUPH non-OFF=2.90%
+scaler0 0 IRQs=317
+scaler1 0 IRQs=0
+$ ./observe ./scaler dir-y 301 1
+dir-y 1920x1080 420v -> 3840x2160 420v streams=1 frames=301 fps=293.55 p50_ms=3.391 p95_ms=3.570 p99_ms=3.898
+edge 64 64 64 64 64 64 64 128 192 192 192 192 192 192 192 192 vertical=64..192 sloped=64..192
+System-wide deltas over 1.0982 s (includes process startup and exit)
+ScalerUsage_0=317 ScalerLoad_0=2629324800
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1607384
+DEV073=2831288
+DEV127=26464968
+DEV128=26464984
+CLK183=24957712
+CLK188=0
+PWR295=24585456
+PWR296=23595440
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=26227710 nJ (23.88 mW)
+GPUPH non-OFF=1.97%
+scaler0 0 IRQs=317
+scaler1 0 IRQs=0
+$ ./observe ./scaler plain-y 301 1
+plain-y 1920x1080 420v -> 3840x2160 420v streams=1 frames=301 fps=335.42 p50_ms=2.955 p95_ms=3.137 p99_ms=3.203
+edge 64 64 64 64 64 62 64 128 192 194 192 192 192 192 192 192 vertical=62..194 sloped=61..195
+System-wide deltas over 0.9681 s (includes process startup and exit)
+ScalerUsage_0=317 ScalerLoad_0=2629324800
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1526000
+DEV073=23349088
+DEV127=23349544
+DEV128=23349552
+CLK183=21899848
+CLK188=0
+PWR295=21616048
+PWR296=0
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=28903449 nJ (29.85 mW)
+GPUPH non-OFF=5.75%
+scaler0 0 IRQs=317
+scaler1 0 IRQs=0
+$ ./observe ./scaler vt 301 1
+vt 1920x1080 420v -> 3840x2160 420v streams=1 frames=301 fps=327.62 p50_ms=3.028 p95_ms=3.258 p99_ms=3.392
+edge 64 64 64 64 64 63 61 90 166 195 193 192 192 192 192 192 vertical=61..195 sloped=58..198
+System-wide deltas over 1.0396 s (includes process startup and exit)
+ScalerUsage_0=317 ScalerLoad_0=2629324800
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=3232880
+DEV073=25070624
+DEV127=25071128
+DEV128=25071128
+CLK183=21914616
+CLK188=0
+PWR295=21629888
+PWR296=0
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=307334285 nJ (295.62 mW)
+GPUPH non-OFF=28.73%
+scaler0 0 IRQs=317
+scaler1 0 IRQs=0
+$ ./observe ./scaler dir-coded 301 1
+dir-coded 1920x1080 BGRA -> 3840x2160 BGRA streams=1 frames=301 fps=276.76 p50_ms=3.587 p95_ms=3.942 p99_ms=4.334
+edge 64 64 64 64 64 64 64 128 192 192 192 192 192 192 192 192 vertical=64..192 sloped=64..192
+System-wide deltas over 1.1675 s (includes process startup and exit)
+ScalerUsage_0=317 ScalerLoad_0=2629324800
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1718760
+DEV073=3914000
+DEV127=28114512
+DEV128=28114512
+CLK183=26499216
+CLK188=0
+PWR295=26113648
+PWR296=24162120
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=132248298 nJ (113.28 mW)
+GPUPH non-OFF=12.61%
+scaler0 0 IRQs=317
+scaler1 0 IRQs=0
+$ ./observe ./scaler dir-fast 301 1
+dir-fast 1920x1080 BGRA -> 3840x2160 BGRA streams=1 frames=301 fps=284.39 p50_ms=3.443 p95_ms=3.800 p99_ms=4.443
+edge 64 64 64 64 64 64 64 146 192 192 192 192 192 192 192 192 vertical=64..192 sloped=64..192
+System-wide deltas over 1.1378 s (includes process startup and exit)
+ScalerUsage_0=317 ScalerLoad_0=2629324800
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1628376
+DEV073=3259408
+DEV127=27414616
+DEV128=27414616
+CLK183=25888784
+CLK188=0
+PWR295=25507656
+PWR296=24117104
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=155611539 nJ (136.77 mW)
+GPUPH non-OFF=15.40%
+scaler0 0 IRQs=317
+scaler1 0 IRQs=0
+$ ./observe ./scaler dir 301 2
+dir 1920x1080 BGRA -> 3840x2160 BGRA streams=2 frames=602 fps=563.29 p50_ms=3.506 p95_ms=3.787 p99_ms=4.196
+edge 64 64 64 64 64 64 64 146 192 192 192 192 192 192 192 192 vertical=64..192 sloped=64..192
+System-wide deltas over 1.1567 s (includes process startup and exit)
+ScalerUsage_0=318 ScalerLoad_0=2637619200
+ScalerUsage_1=316 ScalerLoad_1=2621030400
+DEV072=1853488
+DEV073=3700480
+DEV127=2048904
+DEV128=3863800
+CLK183=26124024
+CLK188=25926744
+PWR295=25731672
+PWR296=24133208
+PWR337=25543304
+PWR338=23970160
+MSR=0 mJ (no change)
+GPU Energy=92543075 nJ (80.00 mW)
+GPUPH non-OFF=10.33%
+scaler0 0 IRQs=318
+scaler1 0 IRQs=316
+$ ./observe ./scaler dir 301 1
+dir 1920x1080 BGRA -> 3840x2160 BGRA streams=1 frames=301 fps=281.77 p50_ms=3.526 p95_ms=3.850 p99_ms=4.047
+edge 64 64 64 64 64 64 64 146 192 192 192 192 192 192 192 192 vertical=64..192 sloped=64..192
+System-wide deltas over 1.1442 s (includes process startup and exit)
+ScalerUsage_0=317 ScalerLoad_0=2629324800
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1534944
+DEV073=3409200
+DEV127=27561616
+DEV128=27561624
+CLK183=26130256
+CLK188=0
+PWR295=25745024
+PWR296=24114256
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=99581201 nJ (87.03 mW)
+GPUPH non-OFF=10.67%
+scaler0 0 IRQs=317
+scaler1 0 IRQs=0
+$ ./observe ./scaler plain 301 1
+plain 1920x1080 BGRA -> 3840x2160 BGRA streams=1 frames=301 fps=338.93 p50_ms=2.927 p95_ms=3.112 p99_ms=3.215
+edge 64 64 64 64 64 59 64 146 192 193 192 192 192 192 192 192 vertical=59..193 sloped=56..194
+System-wide deltas over 0.9565 s (includes process startup and exit)
+ScalerUsage_0=317 ScalerLoad_0=2629324800
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1355832
+DEV073=23051920
+DEV127=23052104
+DEV128=23052104
+CLK183=21775664
+CLK188=0
+PWR295=21481320
+PWR296=0
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=59070891 nJ (61.75 mW)
+GPUPH non-OFF=6.98%
+scaler0 0 IRQs=317
+scaler1 0 IRQs=0
+$ ./observe sleep 1
+System-wide deltas over 1.0073 s (includes process startup and exit)
+ScalerUsage_0=0 ScalerLoad_0=0
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=24282472
+DEV073=24282480
+DEV127=24282520
+DEV128=24282520
+CLK183=0
+CLK188=0
+PWR295=0
+PWR296=0
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=125114269 nJ (124.20 mW)
+GPUPH non-OFF=14.82%
+scaler0 0 IRQs=0
+scaler1 0 IRQs=0
+$ ./observe ./scaler plain 301 1
+plain 1920x1080 BGRA -> 3840x2160 BGRA streams=1 frames=301 fps=326.29 p50_ms=2.991 p95_ms=3.340 p99_ms=4.021
+edge 64 64 64 64 64 59 64 146 192 193 192 192 192 192 192 192 vertical=59..193 sloped=56..194
+System-wide deltas over 0.9974 s (includes process startup and exit)
+ScalerUsage_0=318 ScalerLoad_0=2637619200
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1541688
+DEV073=24065904
+DEV127=24065944
+DEV128=24065944
+CLK183=22598480
+CLK188=0
+PWR295=22323504
+PWR296=0
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=280152962 nJ (280.88 mW)
+GPUPH non-OFF=28.09%
+scaler0 0 IRQs=318
+scaler1 0 IRQs=0
+$ ./observe ./scaler dir 301 1
+dir 1920x1080 BGRA -> 3840x2160 BGRA streams=1 frames=301 fps=281.06 p50_ms=3.508 p95_ms=3.817 p99_ms=3.975
+edge 64 64 64 64 64 64 64 146 192 192 192 192 192 192 192 192 vertical=64..192 sloped=64..192
+System-wide deltas over 1.1461 s (includes process startup and exit)
+ScalerUsage_0=317 ScalerLoad_0=2629324800
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1565920
+DEV073=3578032
+DEV127=27610648
+DEV128=27610648
+CLK183=26151568
+CLK188=0
+PWR295=25755880
+PWR296=23994736
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=205432270 nJ (179.25 mW)
+GPUPH non-OFF=23.22%
+scaler0 0 IRQs=317
+scaler1 0 IRQs=0
+$ ./observe ./scaler dir 301 2
+dir 1920x1080 BGRA -> 3840x2160 BGRA streams=2 frames=602 fps=541.24 p50_ms=3.627 p95_ms=4.110 p99_ms=4.588
+edge 64 64 64 64 64 64 64 146 192 192 192 192 192 192 192 192 vertical=64..192 sloped=64..192
+System-wide deltas over 1.1962 s (includes process startup and exit)
+ScalerUsage_0=319 ScalerLoad_0=2645913600
+ScalerUsage_1=317 ScalerLoad_1=2629324800
+DEV072=2202224
+DEV073=4741704
+DEV127=2361120
+DEV128=4761688
+CLK183=26714520
+CLK188=26553752
+PWR295=26305272
+PWR296=24026696
+PWR337=26154808
+PWR338=24007080
+MSR=0 mJ (no change)
+GPU Energy=246712567 nJ (206.25 mW)
+GPUPH non-OFF=25.56%
+scaler0 0 IRQs=319
+scaler1 0 IRQs=317
+$ ./observe ./scaler dir-fast 301 1
+dir-fast 1920x1080 BGRA -> 3840x2160 BGRA streams=1 frames=301 fps=291.64 p50_ms=3.390 p95_ms=3.635 p99_ms=3.778
+edge 64 64 64 64 64 64 64 146 192 192 192 192 192 192 192 192 vertical=64..192 sloped=64..192
+System-wide deltas over 1.1051 s (includes process startup and exit)
+ScalerUsage_0=317 ScalerLoad_0=2629324800
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1272496
+DEV073=2605920
+DEV127=26621288
+DEV128=26621280
+CLK183=25449872
+CLK188=0
+PWR295=25076216
+PWR296=23977600
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=167951092 nJ (151.98 mW)
+GPUPH non-OFF=13.85%
+scaler0 0 IRQs=317
+scaler1 0 IRQs=0
+$ ./observe ./scaler dir-coded 301 1
+dir-coded 1920x1080 BGRA -> 3840x2160 BGRA streams=1 frames=301 fps=281.75 p50_ms=3.518 p95_ms=3.763 p99_ms=4.008
+edge 64 64 64 64 64 64 64 128 192 192 192 192 192 192 192 192 vertical=64..192 sloped=64..192
+System-wide deltas over 1.1480 s (includes process startup and exit)
+ScalerUsage_0=317 ScalerLoad_0=2629324800
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1656784
+DEV073=3475576
+DEV127=27655200
+DEV128=27655208
+CLK183=26101432
+CLK188=0
+PWR295=25718768
+PWR296=24141472
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=138015374 nJ (120.22 mW)
+GPUPH non-OFF=9.38%
+scaler0 0 IRQs=317
+scaler1 0 IRQs=0
+$ ./observe ./scaler vt 301 1
+vt 1920x1080 420v -> 3840x2160 420v streams=1 frames=301 fps=325.80 p50_ms=3.026 p95_ms=3.260 p99_ms=3.362
+edge 64 64 64 64 64 63 61 90 166 195 193 192 192 192 192 192 vertical=61..195 sloped=58..198
+System-wide deltas over 1.0316 s (includes process startup and exit)
+ScalerUsage_0=317 ScalerLoad_0=2629324800
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=2839704
+DEV073=24876312
+DEV127=24876720
+DEV128=24876736
+CLK183=22113032
+CLK188=0
+PWR295=21830488
+PWR296=0
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=105893645 nJ (102.65 mW)
+GPUPH non-OFF=9.63%
+scaler0 0 IRQs=317
+scaler1 0 IRQs=0
+$ ./observe ./scaler plain-y 301 1
+plain-y 1920x1080 420v -> 3840x2160 420v streams=1 frames=301 fps=337.54 p50_ms=2.921 p95_ms=3.110 p99_ms=3.207
+edge 64 64 64 64 64 62 64 128 192 194 192 192 192 192 192 192 vertical=62..194 sloped=61..195
+System-wide deltas over 0.9525 s (includes process startup and exit)
+ScalerUsage_0=317 ScalerLoad_0=2629324800
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1256520
+DEV073=22957656
+DEV127=22957616
+DEV128=22957632
+CLK183=21778032
+CLK188=0
+PWR295=21493768
+PWR296=0
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=105609252 nJ (110.88 mW)
+GPUPH non-OFF=9.14%
+scaler0 0 IRQs=317
+scaler1 0 IRQs=0
+$ ./observe ./scaler dir-y 301 1
+dir-y 1920x1080 420v -> 3840x2160 420v streams=1 frames=301 fps=294.84 p50_ms=3.368 p95_ms=3.596 p99_ms=3.937
+edge 64 64 64 64 64 64 64 128 192 192 192 192 192 192 192 192 vertical=64..192 sloped=64..192
+System-wide deltas over 1.0894 s (includes process startup and exit)
+ScalerUsage_0=317 ScalerLoad_0=2629324800
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1384920
+DEV073=2498752
+DEV127=26240240
+DEV128=26240248
+CLK183=24957320
+CLK188=0
+PWR295=24579896
+PWR296=23703520
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=113401202 nJ (104.09 mW)
+GPUPH non-OFF=9.65%
+scaler0 0 IRQs=317
+scaler1 0 IRQs=0
+$ ./observe ./scaler both 301 1
+both 1920x1080 420v -> 3840x2160 420v streams=1 frames=301 fps=278.74 p50_ms=3.569 p95_ms=3.757 p99_ms=4.031
+edge 64 64 64 64 64 64 64 128 192 192 192 192 192 192 192 192 vertical=64..192 sloped=64..192
+System-wide deltas over 1.1511 s (includes process startup and exit)
+ScalerUsage_0=317 ScalerLoad_0=2629324800
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1461480
+DEV073=2764296
+DEV127=27718664
+DEV128=27718672
+CLK183=26358600
+CLK188=0
+PWR295=25983168
+PWR296=24916552
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=122599636 nJ (106.50 mW)
+GPUPH non-OFF=9.71%
+scaler0 0 IRQs=317
+scaler1 0 IRQs=0
+$ ./observe ./scaler copy 301 1
+copy 3840x2160 420v -> 3840x2160 420v streams=1 frames=301 fps=361.63 p50_ms=2.762 p95_ms=2.797 p99_ms=2.815
+edge 64 64 64 64 64 64 64 64 192 192 192 192 192 192 192 192 vertical=64..192 sloped=64..192
+changed_Y=0/8294400 (0.000%) max_abs_delta=0 bands=0,0,0,0
+System-wide deltas over 0.9025 s (includes process startup and exit)
+ScalerUsage_0=317 ScalerLoad_0=2629324800
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1353392
+DEV073=21747672
+DEV127=21747736
+DEV128=21747728
+CLK183=20472280
+CLK188=0
+PWR295=20183232
+PWR296=0
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=88017144 nJ (97.53 mW)
+GPUPH non-OFF=7.68%
+scaler0 0 IRQs=317
+scaler1 0 IRQs=0
+$ ./observe ./scaler enhance 301 1
+enhance 3840x2160 420v -> 3840x2160 420v streams=1 frames=301 fps=303.12 p50_ms=3.291 p95_ms=3.356 p99_ms=3.436
+edge 64 64 64 64 64 64 64 64 192 192 192 192 192 192 192 192 vertical=64..192 sloped=64..192
+changed_Y=75098/8294400 (0.905%) max_abs_delta=4 bands=0,0,75098,0
+System-wide deltas over 1.0714 s (includes process startup and exit)
+ScalerUsage_0=317 ScalerLoad_0=2629324800
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1500392
+DEV073=2400528
+DEV127=25811856
+DEV128=25811856
+CLK183=24413968
+CLK188=0
+PWR295=24034360
+PWR296=23373664
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=136233793 nJ (127.15 mW)
+GPUPH non-OFF=13.80%
+scaler0 0 IRQs=317
+scaler1 0 IRQs=0
+$ ./observe ./scaler enhance-ne 301 1
+enhance-ne 3840x2160 420v -> 3840x2160 420v streams=1 frames=301 fps=300.88 p50_ms=3.285 p95_ms=3.545 p99_ms=3.845
+edge 64 64 64 64 64 64 64 64 192 192 192 192 192 192 192 192 vertical=64..192 sloped=64..192
+changed_Y=75098/8294400 (0.905%) max_abs_delta=4 bands=0,0,75098,0
+System-wide deltas over 1.0859 s (includes process startup and exit)
+ScalerUsage_0=317 ScalerLoad_0=2629324800
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1698448
+DEV073=2682736
+DEV127=26177696
+DEV128=26177696
+CLK183=24582064
+CLK188=0
+PWR295=24200552
+PWR296=23457072
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=129367872 nJ (119.14 mW)
+GPUPH non-OFF=11.88%
+scaler0 0 IRQs=317
+scaler1 0 IRQs=0
+$ ./observe ./scaler dir-1x 101 1
+dir-1x 3840x2160 420v -> 3840x2160 420v streams=1 frames=101 fps=76.22 p50_ms=13.107 p95_ms=13.352 p99_ms=13.546
+edge 64 64 64 64 64 64 60 75 181 196 192 192 192 192 192 192 vertical=60..196 sloped=60..196
+changed_Y=3819675/8294400 (46.051%) max_abs_delta=86 bands=2160,9061,2040191,1768263
+System-wide deltas over 1.5593 s (includes process startup and exit)
+ScalerUsage_0=117 ScalerLoad_0=970444800
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1203696
+DEV073=2087080
+DEV127=37512976
+DEV128=37512976
+CLK183=36353168
+CLK188=0
+PWR295=36191384
+PWR296=35412056
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=197299373 nJ (126.53 mW)
+GPUPH non-OFF=13.96%
+scaler0 0 IRQs=117
+scaler1 0 IRQs=0
+$ ./observe ./scaler both-1x 101 1
+both-1x 3840x2160 420v -> 3840x2160 420v streams=1 frames=101 fps=70.34 p50_ms=14.177 p95_ms=14.411 p99_ms=15.090
+edge 64 64 64 64 64 64 60 75 181 196 192 192 192 192 192 192 vertical=60..196 sloped=57..199
+changed_Y=3887596/8294400 (46.870%) max_abs_delta=91 bands=2160,9051,2041482,1834903
+System-wide deltas over 1.6957 s (includes process startup and exit)
+ScalerUsage_0=117 ScalerLoad_0=970444800
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1511024
+DEV073=2607984
+DEV127=40803192
+DEV128=40803200
+CLK183=39337896
+CLK188=0
+PWR295=39167920
+PWR296=38181120
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=213215971 nJ (125.74 mW)
+GPUPH non-OFF=13.92%
+scaler0 0 IRQs=117
+scaler1 0 IRQs=0
+$ ./observe ./scaler both-1x 101 2
+both-1x 3840x2160 420v -> 3840x2160 420v streams=2 frames=202 fps=141.78 p50_ms=14.083 p95_ms=14.351 p99_ms=14.547
+edge 64 64 64 64 64 64 60 75 181 196 192 192 192 192 192 192 vertical=60..196 sloped=57..199
+changed_Y=3887596/8294400 (46.870%) max_abs_delta=91 bands=2160,9051,2041482,1834903
+System-wide deltas over 1.6890 s (includes process startup and exit)
+ScalerUsage_0=117 ScalerLoad_0=970444800
+ScalerUsage_1=117 ScalerLoad_1=970444800
+DEV072=1635224
+DEV073=2401880
+DEV127=1627112
+DEV128=2403456
+CLK183=39039752
+CLK188=39047176
+PWR295=38875272
+PWR296=38214680
+PWR337=38885560
+PWR338=38213200
+MSR=0 mJ (no change)
+GPU Energy=195754853 nJ (115.90 mW)
+GPUPH non-OFF=8.82%
+scaler0 0 IRQs=117
+scaler1 0 IRQs=117
+$ ./observe ./scaler down 601 1
+down 3840x2160 BGRA -> 1920x1080 420v streams=1 frames=601 fps=595.42 p50_ms=1.628 p95_ms=1.855 p99_ms=2.057
+edge 71 71 71 71 71 71 71 64 174 185 181 181 181 181 181 181 vertical=64..185 sloped=47..185
+System-wide deltas over 1.0618 s (includes process startup and exit)
+ScalerUsage_0=617 ScalerLoad_0=5117644800
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=2178888
+DEV073=25579832
+DEV127=25580080
+DEV128=25580080
+CLK183=23551520
+CLK188=0
+PWR295=22993456
+PWR296=0
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=197048247 nJ (185.58 mW)
+GPUPH non-OFF=14.20%
+scaler0 0 IRQs=617
+scaler1 0 IRQs=0
+$ ./observe ./scaler crop 3001 1
+crop 200x180 BGRA -> 400x360 BGRA streams=1 frames=3001 fps=5916.14 p50_ms=0.165 p95_ms=0.186 p99_ms=0.223
+edge 64 64 64 64 64 64 65 146 192 192 192 192 192 192 192 192 vertical=64..192 sloped=64..192
+System-wide deltas over 0.5194 s (includes process startup and exit)
+ScalerUsage_0=3017 ScalerLoad_0=434448000
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=2628872
+DEV073=6347864
+DEV127=12557600
+DEV128=12557584
+CLK183=10624392
+CLK188=0
+PWR295=8058008
+PWR296=5851104
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=80721247 nJ (155.42 mW)
+GPUPH non-OFF=11.57%
+scaler0 0 IRQs=3017
+scaler1 0 IRQs=0
+$ ./observe ./scaler hist 1001 1
+hist 1920x1080 BGRA -> 1920x1080 BGRA streams=1 frames=1001 fps=705.44 p50_ms=1.593 p95_ms=1.838 p99_ms=2.215
+edge 64 64 64 64 64 64 64 64 192 192 192 192 192 192 192 192 vertical=64..192 sloped=64..192
+histogram=3x128 sum_per_channel=2073600 verified_every_frame
+System-wide deltas over 1.4523 s (includes process startup and exit)
+ScalerUsage_0=1017 ScalerLoad_0=2108851200
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=3548040
+DEV073=34963408
+DEV127=34964352
+DEV128=34964352
+CLK183=31648592
+CLK188=0
+PWR295=30784936
+PWR296=0
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=107885750 nJ (74.29 mW)
+GPUPH non-OFF=7.23%
+scaler0 0 IRQs=1017
+scaler1 0 IRQs=0
+$ ./observe ./scaler roi 1501 1
+roi 1920x1080 BGRA -> 960x540 BGRA streams=1 frames=1501 fps=1064.20 p50_ms=1.007 p95_ms=1.181 p99_ms=1.546
+edge 64 64 64 64 64 64 64 56 184 197 192 192 192 192 192 192 vertical=56..197 sloped=36..197
+histogram=3x128 sum_per_channel=38400 verified_every_frame
+System-wide deltas over 1.4370 s (includes process startup and exit)
+ScalerUsage_0=1517 ScalerLoad_0=3145651200
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=4873048
+DEV073=34600096
+DEV127=34600496
+DEV128=34600504
+CLK183=30070240
+CLK188=0
+PWR295=28799504
+PWR296=0
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=106546295 nJ (74.15 mW)
+GPUPH non-OFF=6.79%
+scaler0 0 IRQs=1517
+scaler1 0 IRQs=0
+Medians of three runs
+mode streams frames_per_stream fps p50_ms p95_ms p99_ms
+plain 1 301 333.07 2.965 3.204 3.3
+dir 1 301 281.77 3.508 3.817 3.975
+dir 2 301 562.61 3.538 3.787 4.196
+dir-fast 1 301 289.49 3.413 3.652 3.904
+dir-coded 1 301 281.75 3.518 3.763 4.008
+vt 1 301 327.62 3.026 3.258 3.362
+plain-y 1 301 337.54 2.921 3.11 3.203
+dir-y 1 301 294.84 3.368 3.57 3.898
+both 1 301 279.49 3.567 3.747 3.882
+copy 1 301 343.43 2.879 3.072 3.217
+enhance 1 301 293.52 3.38 3.591 3.846
+enhance-ne 1 301 293.99 3.347 3.604 3.773
+dir-1x 1 101 76.31 13.106 13.31 13.396
+both-1x 1 101 70.34 14.177 14.411 15.082
+both-1x 2 101 140.53 14.119 14.587 15.254
+down 1 601 590.3 1.645 1.936 2.079
+crop 1 3001 5794.77 0.167 0.201 0.225
+hist 1 1001 989.45 0.937 1.664 1.937
+roi 1 1501 1321.05 0.688 1.103 1.353
