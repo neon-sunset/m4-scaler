@@ -1,30 +1,58 @@
 # M4 Max image scalers
 
-The M4 Max has two dedicated image scalers (MSR). Each reads from one IOSurface, writes to another, and includes an Adaptive Scaling Engine (ASE) for directional upscaling and image enhancement.
+The M4 Max has two dedicated image scalers, **MSR0** and **MSR1**. They resize images, convert pixel formats and compute histograms. Each scaler has an **Adaptive Scaling Engine (ASE)** for directional upscaling and image enhancement.
 
-At **2×**, ASE kept all 4,032 [BGRA test edges](RESEARCH.md#what-changed-in-the-pixels) within their input range. The default filter overshot or undershot on 3,778 of them.
+Metal, Core Video and the scalers can share image buffers called IOSurfaces. A renderer can hand a frame to the scaler without a CPU copy.
 
-## Try it
+[@GBMilady’s M3 Pro experiments](https://x.com/GBMilady/status/2136336299485200797) and [follow-up](https://x.com/GBMilady/status/2136445831070814435) prompted this investigation. The [original scaler code](https://github.com/GBMilady/flashcua-apple9/blob/df87cba052304542441440be3034b05619b045a6/src/flashcua_msr.mm#L388-L425) and [NV12 patch](https://github.com/GBMilady/qwen4-hyperopt/blob/ff08ff7b0b74aed0f8351c0ff8f2f2d560c7df10/patches/0111-Patch-0105-MSR16-Cached-IOSurface-Pool-Default-ON-Up.patch#L263-L300) document the private options used here.
 
-Run `make` from the repo root in an unsandboxed Terminal with Xcode selected. Each example processes a fixed number of synthetic frames.
+## What does ASE change?
 
-| Command | Operation | Median time |
+A default 1080p → 4K transfer used an MSR scaler but left both [ASE counters](RESEARCH.md#evidence-for-two-ase-blocks) idle. Enabling directional scaling activated one ASE. Two independent streams activated both and reached **563 frames/s combined**, up from **291 frames/s** on one stream.
+
+At **2×**, the default filter overshot or undershot the input brightness range on 3,778 of [4,032 grayscale edges](RESEARCH.md#what-changed-in-the-pixels) in BGRA. Directional scaling kept every sampled edge within range. At 4×, overshoot returned. Two successive 2× passes avoided it, taking 5.23 ms instead of 2.94 ms.
+
+## Run the tests
+
+From the repo root, run `make` in an unsandboxed Terminal with Xcode selected. These are median times per frame for [in-memory transfers](RESEARCH.md#scaler-measurements) on M4 Max (T6041), macOS 27.3.
+
+| Command | Operation | Median |
 |---|---|---:|
-| `./scaler dir 301` | Upscale 1080p BGRA to 4K with ASE | 3.41 ms |
-| `./scaler enhance 301` | Enhance 4K NV12 at original size | 3.41 ms |
-| `./scaler down 601` | Convert 4K BGRA to 1080p NV12 | 1.77 ms |
-| `./scaler roi 1501` | Downscale 1080p to 540p and compute a regional histogram | 1.01 ms |
+| `./scaler plain 301` | 1080p → 4K BGRA, default filter | 2.95 ms |
+| `./scaler dir 301` | 1080p → 4K BGRA, directional scaling | 3.41 ms |
+| `./scaler enhance 301` | Enhance 4K NV12 at its original size | 3.41 ms |
+| `./scaler down 601` | Convert 4K BGRA to 1080p NV12 in one pass | 1.77 ms |
+| `./scaler roi 1501` | 1080p → 540p with an RGB histogram for a 320×120 region | 1.01 ms |
 
-`./scaler dir 301 2` runs two streams in parallel. Together they reached **563 frames/s**, up from **291** with one stream.
+Run `./observe ./scaler dir 301 2` to see both scalers at work. On this chip, `PWR296` and `PWR338` track ASE activity. Power draw remains unverified.
 
-## Use it in your renderer
+## Use ASE alongside Metal
 
-Use the [private IOSurfaceAccelerator API](ase.h). Create one accelerator per stream and reuse it across frames.
+[IOSurfaceAccelerator](ase.h) is a private macOS framework. The [Makefile](Makefile) shows how to link it. [Create one accelerator per stream](RESEARCH.md#calling-the-scaler) and reuse it across frames.
 
-1. Render the scene into a 1080p IOSurface and wait for Metal to finish.
-2. [Transfer it](scaler.m#L94-L109) to a 4K IOSurface with `kIOSurfaceAcceleratorDirectionalScalingEnable` set to `@YES`.
-3. Draw the UI at 4K after the transfer returns.
+Wrap the source and destination IOSurfaces as [BGRA Metal textures](demo/viewport.m#L17-L31). Once Metal finishes writing the source, pass both surfaces to the scaler. The destination dimensions set the scale.
 
-[Metal demo](demo/) · [API example](RESEARCH.md#calling-the-scaler) · [Measurements and hardware counters](RESEARCH.md)
+```objc
+#import "ase.h"
 
-Based on [@GBMilady’s M3 Pro research](https://x.com/GBMilady/status/2136336299485200797), [follow-up](https://x.com/GBMilady/status/2136445831070814435), [scaler implementation](https://github.com/GBMilady/flashcua-apple9/blob/df87cba052304542441440be3034b05619b045a6/src/flashcua_msr.mm#L388-L425) and [NV12 patch](https://github.com/GBMilady/qwen4-hyperopt/blob/ff08ff7b0b74aed0f8351c0ff8f2f2d560c7df10/patches/0111-Patch-0105-MSR16-Cached-IOSurface-Pool-Default-ON-Up.patch#L263-L300).
+int upscale(CFTypeRef acc, IOSurfaceRef src, IOSurfaceRef dst) {
+    NSDictionary *options = @{ kIOSurfaceAcceleratorDirectionalScalingEnable: @YES };
+    return IOSurfaceAcceleratorTransferSurface(acc, src, dst,
+        (__bridge CFDictionaryRef)options, NULL, NULL, NULL);
+}
+```
+
+For video enhancement at the original resolution, use `kIOSurfaceAcceleratorEnhanceEnable` on NV12. The driver rejected BGRA enhancement and directional downscaling in [these tests](RESEARCH.md#calling-the-scaler).
+
+## A 1080p game world with a native 4K HUD
+
+The [Metal demo](demo/) starts in **mode 2**. Metal renders the world at 1080p, shading a quarter as many pixels as native 4K. ASE enlarges the scene, then Metal draws the HUD at 4K. All three modes below use the same 4K HUD.
+
+| 2 · 1080p → ASE | 3 · Native 4K | 4 · 1080p → bilinear |
+|:---:|:---:|:---:|
+| ![Gate and mountain, ASE](demo/images/world-split.png) | ![Gate and mountain, native 4K](demo/images/world-native.png) | ![Gate and mountain, bilinear](demo/images/world-linear.png) |
+| 13.81 ms | 18.43 ms | 4.76 ms |
+
+These [median frame times](demo/README.md#frame-time-on-m4-max) include rendering, scaling, synchronization and HUD composition. They exclude presentation. Bilinear sampling runs in the HUD pass, while the ASE path waits for Metal and the scaler in sequence.
+
+Run `make viewport && ./viewport`. Press **Space** to freeze the scene, then **2**, **3** or **4** to compare the gate markings and rock detail.

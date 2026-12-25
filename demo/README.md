@@ -1,5 +1,7 @@
 # Kestrel Pass
 
+The demo starts in **mode 2**. Metal renders the mountains, water and gates at 1080p. ASE scales that scene to 4K, then Metal adds the instruments and text at 4K.
+
 ![Kestrel Pass, a 1080p flight scene upscaled to 4K with a separate 4K HUD](images/kestrel.jpg)
 
 Run from the repository root in an unsandboxed Terminal with Xcode selected.
@@ -9,13 +11,15 @@ make viewport
 ./viewport
 ```
 
-Press **Space** to freeze the camera, then switch between **1** and **2**. Both use the same 1080p scene and the same 2× directional scaler. Only the HUD changes. Click either crop to inspect the text at its original size.
+Press **Space** to freeze the camera. Switch between **2** (ASE), **3** (native 4K) and **4** (bilinear). Watch the ticks on the gold gate and the ridges behind it. All three modes use the same 4K HUD. **Q** or **Esc** quits.
+
+To isolate the HUD, compare **1** and **2**. Both upscale the same 1080p scene with ASE. Mode 1 draws the instruments before scaling, so their text passes through the filter too.
 
 | 1 · HUD drawn at 1080p before ASE | 2 · HUD drawn at 4K after ASE |
 |---|---|
 | [![Upscaled gate label](images/full.png)](images/full.png) | [![Native gate label](images/split.png)](images/split.png) |
 
-Use **3** for native 4K and **4** for bilinear scaling. **Q** or **Esc** quits. The window always presents a 3840×2160 drawable. Export the frames to compare individual pixels on a smaller display.
+The window always presents a 3840×2160 drawable. Export the frames to compare individual pixels on a smaller display.
 
 ```sh
 ./viewport --export frames
