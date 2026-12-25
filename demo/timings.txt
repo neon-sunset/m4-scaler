@@ -1,0 +1,24 @@
+Offscreen render to completion, excluding presentation
+mode frames p50_ms p95_ms
+full 480 11.400 16.121
+split 480 13.810 16.606
+native 480 18.432 20.925
+linear 480 4.758 5.856
+System-wide deltas over 26.6047 s (includes process startup and exit)
+ScalerUsage_0=1095 ScalerLoad_0=9082368000
+ScalerUsage_1=1 ScalerLoad_1=8294400
+DEV072=549243504
+DEV073=556058408
+DEV127=638510304
+DEV128=638602216
+CLK183=89783192
+CLK188=95648
+PWR295=88211592
+PWR296=82414392
+PWR337=81688
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=440992923997 nJ (16575.78 mW)
+GPUPH non-OFF=89.86%
+scaler0 0 IRQs=1095
+scaler1 0 IRQs=1

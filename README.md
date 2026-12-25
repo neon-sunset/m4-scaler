@@ -6,13 +6,59 @@ The M4 Max has two MSR image scalers, each with an Adaptive Scaling Engine (ASE)
 
 This repo maps the hardware counters on M4 Max (Mac16,6, T6041), checks how the filters change pixels, and measures both scalers under load. All results are from macOS 27.3 (26C62).
 
-## Reproduce the scaler tests
+## Try the Metal demo
 
-Use an unsandboxed Terminal with Xcode selected. The private framework and IOReport interfaces can change between macOS builds. The counter map is specific to T6041. The tests run as a regular user without screen capture or changes to system settings.
+![Kestrel Pass, a 1080p flight scene upscaled to 4K with a separate 4K HUD](demo/images/kestrel.jpg)
+
+Run these commands in Terminal with Xcode selected. The demo reads the shader from the repository root. It uses a private macOS framework and needs an unsandboxed process.
 
 ```sh
 git clone https://github.com/neon-sunset/m4-scaler.git
 cd m4-scaler
+make viewport
+./viewport
+```
+
+Press **Space** to freeze the camera, then switch between **1** and **2**. Both use the same 1080p scene and the same 2× directional scaler. Only the HUD changes. Click either crop to inspect the text at its original size.
+
+| 1 · HUD drawn at 1080p before ASE | 2 · HUD drawn at 4K after ASE |
+|---|---|
+| [![Upscaled gate label](demo/images/full.png)](demo/images/full.png) | [![Native gate label](demo/images/split.png)](demo/images/split.png) |
+
+Use **3** for native 4K and **4** for bilinear scaling. **Q** or **Esc** quits. The window always presents a 3840×2160 drawable. Export the frames to compare individual pixels on a smaller display.
+
+```sh
+./viewport --export frames
+make observe
+./observe ./viewport --bench
+```
+
+### Frame time on M4 Max
+
+| Key | World | HUD | Export | Median | p95 |
+|---|---|---|---|---:|---:|
+| 1 | 1080p → ASE | 1080p before scaling | `full.png` | 11.40 ms | 16.12 ms |
+| 2 (default) | 1080p → ASE | 4K after scaling | `split.png` | 13.81 ms | 16.61 ms |
+| 3 | Native 4K | 4K | `native.png` | 18.43 ms | 20.93 ms |
+| 4 | 1080p → bilinear | 4K | `linear.png` | 4.76 ms | 5.86 ms |
+
+[Recorded run](demo/timings.txt) · Each mode rendered the same 480 camera positions in four blocks of 120. The starting mode rotated each round, with 16 warmup frames before each block. The timer includes scene rendering, scaling, HUD composition and waits for completion. It excludes setup, PNG export and presentation. The HUD is a static test pattern. The system-wide counters include 1,096 transfers during a run that submitted 1,088.
+
+For this scene the split pass saved 4.62 ms per frame over native 4K at the median. Bilinear sampling in the HUD pass was faster still. The isolated 3.41 ms ASE measurement below omits the rest of the rendering work.
+
+### Using the split in another renderer
+
+[viewport.m](demo/viewport.m) wraps two IOSurfaces as BGRA Metal textures. Mode 2 renders the [world](demo/world.metal) at 1920×1080, waits for Metal to finish, and passes both surfaces to ASE. Once the transfer returns, Metal blends the premultiplied [HUD](demo/hud.m) over the 3840×2160 result. No CPU pixel copy is needed between passes.
+
+This requires access to the scene before the UI is drawn. A screen capture with the HUD already baked in can only reproduce mode 1. For a public API, [Apple describes the same split with MetalFX or a custom render pass](https://developer.apple.com/documentation/metal/managing-your-game-window-for-metal-in-macos).
+
+Other starting points in [scaler.m](scaler.m) include `down` for a 1080p NV12 stream from a 4K BGRA surface, `crop` for a magnified preview, and `roi` for a histogram over part of the output.
+
+## Reproduce the scaler tests
+
+Run from the repository root. The private framework and IOReport interfaces can change between macOS builds. The counter map is specific to T6041. The tests run as a regular user without screen capture or changes to system settings.
+
+```sh
 make
 /usr/bin/python3 hardware.py
 ./scaler check
@@ -78,7 +124,7 @@ The PWR channels are raw counter deltas. The MSR energy channel stayed flat even
 
 ## Calling the scaler
 
-[scaler.m](scaler.m) contains the complete implementation. The SDK stub exports linkable keys. The call shape and histogram layout were checked against the installed framework using `dyld_info -exports` and `dyld_info -disassemble`. The example below uses the declarations and error handler from that file.
+[ase.h](ase.h) declares the private interface shared by [scaler.m](scaler.m) and the demo. The SDK stub exports linkable keys. The call shape and histogram layout were checked against the installed framework using `dyld_info -exports` and `dyld_info -disassemble`. The example uses the error handler from `scaler.m`.
 
 ```objc
 CFTypeRef acc = NULL;

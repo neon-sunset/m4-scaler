@@ -1,3 +1,6 @@
 /observe
 /scaler
 __pycache__/
+/viewport
+/frames/
+.DS_Store
