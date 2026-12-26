@@ -3,6 +3,9 @@
 #import <ImageIO/ImageIO.h>
 #import <MetalKit/MetalKit.h>
 #import "../ase.h"
+#import "../msr/msr.h"
+#import <MetalFX/MetalFX.h>
+#include <unistd.h>
 
 extern id<MTLTexture> makeHUD(id<MTLDevice>, NSUInteger, NSUInteger);
 typedef enum { Full, Split, Native, Linear } Mode;
@@ -42,6 +45,27 @@ static void finish(id<MTLCommandBuffer> cmd) {
     [cmd commit];
     [cmd waitUntilCompleted];
     if (cmd.error) { NSLog(@"%@", cmd.error); exit(1); }
+}
+
+static void sortTimes(double *ms, int count) {
+    qsort_b(ms, count, sizeof(double), ^int(const void *a, const void *b) {
+        double x = *(const double *)a, y = *(const double *)b;
+        return (x > y) - (x < y);
+    });
+}
+
+static int compareFrames(id<MTLTexture> a, id<MTLTexture> b) {
+    IOSurfaceRef x = a.iosurface, y = b.iosurface;
+    IOSurfaceLock(x, kIOSurfaceLockReadOnly, NULL);
+    IOSurfaceLock(y, kIOSurfaceLockReadOnly, NULL);
+    int different = 0;
+    for (size_t row = 0; row < a.height; row++) {
+        different |= memcmp((char *)IOSurfaceGetBaseAddress(x) + row * IOSurfaceGetBytesPerRow(x),
+                            (char *)IOSurfaceGetBaseAddress(y) + row * IOSurfaceGetBytesPerRow(y), a.width * 4);
+    }
+    IOSurfaceUnlock(y, kIOSurfaceLockReadOnly, NULL);
+    IOSurfaceUnlock(x, kIOSurfaceLockReadOnly, NULL);
+    return different;
 }
 
 @interface Renderer : NSObject
@@ -84,18 +108,33 @@ static void finish(id<MTLCommandBuffer> cmd) {
                                             (__bridge CFDictionaryRef)options, NULL, NULL, NULL), "ASE");
 }
 
-- (id<MTLTexture>)render:(Mode)mode time:(float)time {
-    id<MTLTexture> scene = mode == Native ? large : small;
-    id<MTLTexture> output = mode == Full ? lowFrame : frame;
+- (void)encodeWorld:(id<MTLCommandBuffer>)cmd scene:(id<MTLTexture>)scene time:(float)time {
     MTLSize group = MTLSizeMake(16, 16, 1);
-    id<MTLCommandBuffer> cmd = [queue commandBuffer];
     id<MTLComputeCommandEncoder> encoder = [cmd computeCommandEncoder];
     [encoder setComputePipelineState:world];
     [encoder setTexture:scene atIndex:0];
     [encoder setBytes:&time length:sizeof(time) atIndex:0];
     [encoder dispatchThreads:MTLSizeMake(scene.width, scene.height, 1) threadsPerThreadgroup:group];
     [encoder endEncoding];
+}
 
+- (void)encodeHUD:(id<MTLCommandBuffer>)cmd scene:(id<MTLTexture>)scene hud:(id<MTLTexture>)hud
+           output:(id<MTLTexture>)output {
+    MTLSize group = MTLSizeMake(16, 16, 1);
+    id<MTLComputeCommandEncoder> encoder = [cmd computeCommandEncoder];
+    [encoder setComputePipelineState:composite];
+    [encoder setTexture:scene atIndex:0];
+    [encoder setTexture:hud atIndex:1];
+    [encoder setTexture:output atIndex:2];
+    [encoder dispatchThreads:MTLSizeMake(output.width, output.height, 1) threadsPerThreadgroup:group];
+    [encoder endEncoding];
+}
+
+- (id<MTLTexture>)render:(Mode)mode time:(float)time {
+    id<MTLTexture> scene = mode == Native ? large : small;
+    id<MTLTexture> output = mode == Full ? lowFrame : frame;
+    id<MTLCommandBuffer> cmd = [queue commandBuffer];
+    [self encodeWorld:cmd scene:scene time:time];
     // ASE reads immediately. A committed Metal buffer alone does not order the two engines.
     if (mode == Split) {
         finish(cmd);
@@ -103,16 +142,123 @@ static void finish(id<MTLCommandBuffer> cmd) {
         scene = large;
         cmd = [queue commandBuffer];
     }
-    encoder = [cmd computeCommandEncoder];
-    [encoder setComputePipelineState:composite];
-    [encoder setTexture:scene atIndex:0];
-    [encoder setTexture:mode == Full ? hudHD : hud4K atIndex:1];
-    [encoder setTexture:output atIndex:2];
-    [encoder dispatchThreads:MTLSizeMake(output.width, output.height, 1) threadsPerThreadgroup:group];
-    [encoder endEncoding];
+    [self encodeHUD:cmd scene:scene hud:mode == Full ? hudHD : hud4K output:output];
     finish(cmd);
     if (mode == Full) [self scale:lowFrame into:frame];
     return frame;
+}
+
+- (void)runPipeline:(NSString *)name cap:(int)cap frames:(int)frames {
+    BOOL verify = [name isEqual:@"verify"];
+    BOOL ase = [name isEqual:@"ase"] || verify;
+    BOOL fx = [name isEqual:@"metalfx"];
+    BOOL native = [name isEqual:@"native"];
+    BOOL serial = [name isEqual:@"serial"];
+    if (!ase && !fx && !native && !serial && ![name isEqual:@"linear"]) {
+        fprintf(stderr, "choose ase, serial, metalfx, native, linear or verify\n");
+        exit(2);
+    }
+    id<MTLDevice> device = queue.device;
+    id<MTLCommandQueue> post = [device newCommandQueue];
+    enum { slots = 2 };
+    id<MTLTexture> src[slots], dst[slots], output[slots];
+    id<MTLSharedEvent> ready[slots], done[slots];
+    id<MTLCommandBuffer> pending[slots] = {};
+    msr_stream *streams[slots] = {};
+    id<MTLFXSpatialScaler> scalerFX = nil;
+    if (fx) {
+        MTLFXSpatialScalerDescriptor *desc = [MTLFXSpatialScalerDescriptor new];
+        desc.colorTextureFormat = desc.outputTextureFormat = MTLPixelFormatBGRA8Unorm;
+        desc.inputWidth = 1920;
+        desc.inputHeight = 1080;
+        desc.outputWidth = 3840;
+        desc.outputHeight = 2160;
+        desc.colorProcessingMode = MTLFXSpatialScalerColorProcessingModePerceptual;
+        scalerFX = [desc newSpatialScalerWithDevice:device];
+        if (!scalerFX) { fprintf(stderr, "MetalFX unavailable\n"); exit(1); }
+    }
+    for (int i = 0; i < slots; i++) {
+        src[i] = native ? surface(device, 3840, 2160) : surface(device, 1920, 1080);
+        output[i] = surface(device, 3840, 2160);
+        if (ase) {
+            check(msr_open(&streams[i]), "open");
+            ready[i] = [device newSharedEvent];
+            done[i] = [device newSharedEvent];
+            dst[i] = surface(device, 3840, 2160);
+        } else if (fx) {
+            MTLTextureDescriptor *d = [MTLTextureDescriptor texture2DDescriptorWithPixelFormat:MTLPixelFormatBGRA8Unorm
+                                                                                      width:3840 height:2160 mipmapped:NO];
+            d.storageMode = MTLStorageModePrivate;
+            d.usage = scalerFX.outputTextureUsage | MTLTextureUsageShaderRead;
+            dst[i] = [device newTextureWithDescriptor:d];
+            assert((src[i].usage & scalerFX.colorTextureUsage) == scalerFX.colorTextureUsage);
+        }
+    }
+
+    double *latency = calloc(frames, sizeof(double));
+    uint64_t start = 0;
+    int count = verify ? 12 : frames;
+    for (int pass = verify ? 1 : 0; pass < 2; pass++) {
+        int n = pass ? count : 16;
+        start = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
+        for (int f = 0; f < n + slots; f++) @autoreleasepool {
+            int i = f % slots;
+            if (pending[i]) {
+                if (ase) check(msr_wait(streams[i], 2000), "completion");
+                [pending[i] waitUntilCompleted];
+                if (pending[i].error) { NSLog(@"%@", pending[i].error); exit(1); }
+                pending[i] = nil;
+                if (verify) {
+                    [self render:Split time:(f - slots) / 60.0f];
+                    check(compareFrames(frame, output[i]), "serial/async pixel mismatch");
+                }
+            }
+            if (f >= n) continue;
+            if (cap) {
+                uint64_t target = start + (uint64_t)f * 1000000000 / cap;
+                uint64_t now = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
+                if (now < target) usleep((useconds_t)((target - now) / 1000));
+            }
+            float t = f / 60.0f;
+            uint64_t began = clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
+            if (serial) {
+                [self render:Split time:t];
+                latency[f] = (clock_gettime_nsec_np(CLOCK_UPTIME_RAW) - began) * 1e-6;
+                continue;
+            }
+            id<MTLCommandBuffer> cmd = [queue commandBuffer];
+            [self encodeWorld:cmd scene:src[i] time:t];
+            if (ase) {
+                uint64_t v = pass * frames + f + 1;
+                [cmd encodeSignalEvent:ready[i] value:v];
+                [cmd commit];
+                msr_events signals = {(__bridge void *)ready[i], v, (__bridge void *)done[i], v};
+                check(msr_submit(streams[i], src[i].iosurface, dst[i].iosurface, MSR_DIRECTIONAL, &signals), "submit");
+                cmd = [post commandBuffer];
+                [cmd encodeWaitForEvent:done[i] value:v];
+            } else if (fx) {
+                scalerFX.colorTexture = src[i];
+                scalerFX.outputTexture = dst[i];
+                [scalerFX encodeToCommandBuffer:cmd];
+            }
+            [self encodeHUD:cmd scene:(ase || fx) ? dst[i] : src[i] hud:hud4K output:output[i]];
+            double *sample = &latency[f];
+            [cmd addCompletedHandler:^(id<MTLCommandBuffer> __unused buffer) {
+                *sample = (clock_gettime_nsec_np(CLOCK_UPTIME_RAW) - began) * 1e-6;
+            }];
+            [cmd commit];
+            pending[i] = cmd;
+        }
+    }
+    double seconds = (clock_gettime_nsec_np(CLOCK_UPTIME_RAW) - start) * 1e-9;
+    if (verify) printf("%d complete BGRA frames matched the serial ASE path byte for byte\n",count);
+    else {
+        sortTimes(latency, count);
+        printf("%s cap=%d frames=%d fps=%.2f latency_p50_ms=%.3f latency_p95_ms=%.3f\n",
+               name.UTF8String,cap,count,count/seconds,(latency[count/2-1]+latency[count/2])*0.5,latency[count*95/100-1]);
+    }
+    free(latency);
+    if (ase) for (int i = 0; i < slots; i++) msr_close(streams[i]);
 }
 
 - (void)present:(id<CAMetalDrawable>)drawable {
@@ -145,10 +291,7 @@ static void benchmark(Renderer *renderer) {
     puts("mode frames p50_ms p95_ms");
     for (Mode mode = Full; mode <= Linear; mode++) {
         double *ms = times[mode];
-        qsort_b(ms, count, sizeof(double), ^int(const void *a, const void *b) {
-            double x = *(const double *)a, y = *(const double *)b;
-            return (x > y) - (x < y);
-        });
+        sortTimes(ms, count);
         printf("%s %d %.3f %.3f\n", names[mode], count,
                (ms[count / 2 - 1] + ms[count / 2]) * 0.5, ms[count * 95 / 100 - 1]);
     }
@@ -216,13 +359,21 @@ static void writePNG(id<MTLTexture> texture, NSURL *url) {
 int main(int argc, char **argv) {
     @autoreleasepool {
         BOOL bench = argc == 2 && !strcmp(argv[1], "--bench");
-        if (argc != 1 && !bench && (argc != 3 || strcmp(argv[1], "--export"))) {
-            fprintf(stderr, "usage: %s [--bench | --export directory]\n", argv[0]);
+        BOOL pipe = argc >= 3 && argc <= 5 && !strcmp(argv[1], "--pipeline");
+        if (argc != 1 && !pipe && !bench && (argc != 3 || strcmp(argv[1], "--export"))) {
+            fprintf(stderr, "usage: %s [--bench | --export directory | --pipeline mode [fps [frames]]]\n", argv[0]);
             return 2;
         }
         id<MTLDevice> device = MTLCreateSystemDefaultDevice();
         if (!device) { fprintf(stderr, "No Metal device available\n"); return 1; }
         Renderer *renderer = [[Renderer alloc] initWithDevice:device];
+        if (pipe) {
+            int cap = argc >= 4 ? atoi(argv[3]) : 0;
+            int frames = argc == 5 ? atoi(argv[4]) : 300;
+            if (cap < 0 || cap > 1000 || frames < 16 || frames > 100000 || frames % 2) return 2;
+            [renderer runPipeline:@(argv[2]) cap:cap frames:frames];
+            return 0;
+        }
         if (bench) {
             benchmark(renderer);
             return 0;

@@ -4,3 +4,14 @@ __pycache__/
 /viewport
 /frames/
 .DS_Store
+/msr/target/
+/msr/Cargo.lock
+/libmsr.a
+/msr.o
+/async-test
+/features
+/color
+/stats
+/vt
+/latency
+/formats

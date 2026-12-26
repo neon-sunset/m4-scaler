@@ -1,0 +1,7 @@
+N=501 warmup=32 p50/p95, one in flight. Metal fills 4096 bytes.
+MTL submit_us=1.54/2.25 roundtrip_us=116.96/196.92
+MTL4 submit_us=1.38/2.38 roundtrip_us=96.17/121.75
+64x64->128x128 ASE submit_us=38.58/43.54 roundtrip_us=112.96/125.88
+64x64->128x128 ASE+events submit_us=39.88/45.17 roundtrip_us=120.83/128.46
+1920x1080->3840x2160 ASE submit_us=94.71/131.04 roundtrip_us=3469.46/3548.04
+1920x1080->3840x2160 ASE+events submit_us=140.46/484.79 roundtrip_us=3494.88/3746.79

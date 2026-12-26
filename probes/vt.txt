@@ -1,0 +1,221 @@
+ProductName:		macOS
+ProductVersion:		27.3
+BuildVersion:		26C62
+Apple M4 Max
+Mac16,6
+$ ./observe ./vt plain
+Y: 64 64 64 64 64 63 61 90 166 195 193 192 192 192 192 192
+System-wide deltas over 0.2261 s (includes process startup and exit)
+ScalerUsage_0=1 ScalerLoad_0=921600
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=5502848
+DEV073=5514000
+DEV127=5513992
+DEV128=5513992
+CLK183=11592
+CLK188=0
+PWR295=9896
+PWR296=0
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=20068418 nJ (88.78 mW)
+GPUPH non-OFF=6.70%
+scaler0 0 IRQs=1
+scaler1 0 IRQs=0
+$ ./observe ./vt ase
+ASEEnhancementStrength listed=0 set=-12900 get=-12900 matches=0
+ASEProcessingType listed=0 set=-12900 get=-12900 matches=0
+EnableASEDirectionalScaling listed=0 set=-12900 get=-12900 matches=0
+EnableASENoiseEstimation listed=0 set=-12900 get=-12900 matches=0
+Y: 64 64 64 64 64 63 61 90 166 195 193 192 192 192 192 192
+System-wide deltas over 0.0496 s (includes process startup and exit)
+ScalerUsage_0=1 ScalerLoad_0=921600
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1269280
+DEV073=1280440
+DEV127=1280408
+DEV128=1280408
+CLK183=11688
+CLK188=0
+PWR295=9704
+PWR296=0
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=1792581 nJ (36.13 mW)
+GPUPH non-OFF=2.17%
+scaler0 0 IRQs=1
+scaler1 0 IRQs=0
+$ ./observe ./vt hist
+EnableHistogram listed=0 set=0 get=0 matches=1
+region=(0,0 1280x720) bytes=1536 sums=921600,57600,57600 Y_matches(x,y)=1 Y_matches(y,0)=1 Y_matches(0,0)=1
+Y: 64 64 64 64 64 63 61 90 166 195 193 192 192 192 192 192
+System-wide deltas over 0.0536 s (includes process startup and exit)
+ScalerUsage_0=1 ScalerLoad_0=921600
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1365200
+DEV073=1377624
+DEV127=1377640
+DEV128=1377640
+CLK183=12904
+CLK188=0
+PWR295=11192
+PWR296=0
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=10657488 nJ (198.69 mW)
+GPUPH non-OFF=16.54%
+scaler0 0 IRQs=1
+scaler1 0 IRQs=0
+$ ./observe ./vt roi
+EnableHistogram listed=0 set=0 get=0 matches=1
+HistogramRectangle listed=0 set=0 get=0 matches=1
+region=(0,0 320x120) bytes=1536 sums=38400,2400,2400 Y_matches(x,y)=1 Y_matches(y,0)=1 Y_matches(0,0)=1
+Y: 64 64 64 64 64 63 61 90 166 195 193 192 192 192 192 192
+EnableHistogram listed=0 set=0 get=0 matches=1
+HistogramRectangle listed=0 set=0 get=0 matches=1
+region=(768,0 320x120) bytes=1536 sums=38400,2400,2400 Y_matches(x,y)=0 Y_matches(y,0)=1 Y_matches(0,0)=1
+EnableHistogram listed=0 set=0 get=0 matches=1
+HistogramRectangle listed=0 set=0 get=0 matches=1
+region=(0,440 320x120) bytes=1536 sums=38400,2400,2400 Y_matches(x,y)=0 Y_matches(y,0)=1 Y_matches(0,0)=0
+EnableHistogram listed=0 set=0 get=0 matches=1
+HistogramRectangle listed=0 set=0 get=0 matches=1
+region=(768,440 320x120) bytes=1536 sums=38400,2400,2400 Y_matches(x,y)=0 Y_matches(y,0)=1 Y_matches(0,0)=0
+System-wide deltas over 0.0551 s (includes process startup and exit)
+ScalerUsage_0=4 ScalerLoad_0=3686400
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1368320
+DEV073=1411712
+DEV127=1411776
+DEV128=1411784
+CLK183=44624
+CLK188=0
+PWR295=40064
+PWR296=0
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=2797991 nJ (50.77 mW)
+GPUPH non-OFF=4.24%
+scaler0 0 IRQs=4
+scaler1 0 IRQs=0
+$ ./observe ./vt reuse
+EnableHistogram listed=0 set=0 get=0 matches=1
+HistogramRectangle listed=0 set=0 get=0 matches=1
+region=(0,0 320x120) bytes=1536 sums=38400,2400,2400 Y_matches(x,y)=1 Y_matches(y,0)=1 Y_matches(0,0)=1
+Y: 64 64 64 64 64 63 61 90 166 195 193 192 192 192 192 192
+HistogramRectangle listed=0 set=0 get=0 matches=1
+region=(768,0 320x120) bytes=1536 sums=38400,2400,2400 Y_matches(x,y)=0 Y_matches(y,0)=1 Y_matches(0,0)=1
+HistogramRectangle listed=0 set=0 get=0 matches=1
+region=(0,440 320x120) bytes=1536 sums=38400,2400,2400 Y_matches(x,y)=0 Y_matches(y,0)=0 Y_matches(0,0)=1
+HistogramRectangle listed=0 set=0 get=0 matches=1
+region=(768,440 320x120) bytes=1536 sums=38400,2400,2400 Y_matches(x,y)=0 Y_matches(y,0)=0 Y_matches(0,0)=1
+System-wide deltas over 0.0527 s (includes process startup and exit)
+ScalerUsage_0=4 ScalerLoad_0=3686400
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1309112
+DEV073=1352872
+DEV127=1352888
+DEV128=1352896
+CLK183=44928
+CLK188=0
+PWR295=40632
+PWR296=0
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=4498615 nJ (85.43 mW)
+GPUPH non-OFF=4.31%
+scaler0 0 IRQs=4
+scaler1 0 IRQs=0
+$ ./observe ./vt sw
+EnableGPUAcceleratedTransfer listed=0 set=0 get=0 matches=1
+EnableHardwareAcceleratedTransfer listed=0 set=0 get=0 matches=1
+Y: 64 64 64 65 68 56 51 91 165 205 200 188 191 192 192 192
+System-wide deltas over 0.0505 s (includes process startup and exit)
+ScalerUsage_0=0 ScalerLoad_0=0
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1299024
+DEV073=1299024
+DEV127=1298968
+DEV128=1298960
+CLK183=0
+CLK188=0
+PWR295=0
+PWR296=0
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=3257849 nJ (64.49 mW)
+GPUPH non-OFF=3.83%
+scaler0 0 IRQs=0
+scaler1 0 IRQs=0
+$ ./observe ./vt pq
+Y: 16 31 45 60 75 89 104 118 133 148 162 177 191 206 221 235
+transfer_function=SMPTE_ST_2084_PQ
+System-wide deltas over 0.0496 s (includes process startup and exit)
+ScalerUsage_0=1 ScalerLoad_0=230400
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1275704
+DEV073=1280608
+DEV127=1280584
+DEV128=1280584
+CLK183=5368
+CLK188=0
+PWR295=3648
+PWR296=0
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=3053836 nJ (61.55 mW)
+GPUPH non-OFF=3.01%
+scaler0 0 IRQs=1
+scaler1 0 IRQs=0
+$ ./observe ./vt auto
+Convert10BitHDRToSDRFor8BitDestinationWithUnspecifiedColorProperties listed=0 set=0 get=0 matches=1
+Y: 16 26 37 50 68 90 118 152 192 219 231 234 234 234 234 234
+transfer_function=ITU_R_709_2
+System-wide deltas over 0.0557 s (includes process startup and exit)
+ScalerUsage_0=0 ScalerLoad_0=0
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1427568
+DEV073=1427568
+DEV127=1427568
+DEV128=1427576
+CLK183=0
+CLK188=0
+PWR295=0
+PWR296=0
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=4682188 nJ (84.01 mW)
+GPUPH non-OFF=6.23%
+scaler0 0 IRQs=0
+scaler1 0 IRQs=0
+$ ./observe ./vt 709
+DestinationColorPrimaries listed=1 set=0 get=0 matches=1
+DestinationTransferFunction listed=1 set=0 get=0 matches=1
+DestinationYCbCrMatrix listed=1 set=0 get=0 matches=1
+Y: 16 26 37 50 68 90 118 152 192 219 231 234 234 234 234 234
+transfer_function=ITU_R_709_2
+System-wide deltas over 0.0582 s (includes process startup and exit)
+ScalerUsage_0=0 ScalerLoad_0=0
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=1485488
+DEV073=1485488
+DEV127=1485512
+DEV128=1485512
+CLK183=0
+CLK188=0
+PWR295=0
+PWR296=0
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=17590536 nJ (302.14 mW)
+GPUPH non-OFF=8.90%
+scaler0 0 IRQs=0
+scaler1 0 IRQs=0

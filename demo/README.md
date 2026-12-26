@@ -29,6 +29,8 @@ make observe
 
 ## Frame time on M4 Max
 
+The interactive window and `--bench` use the serial path. To benchmark [asynchronous ASE, MetalFX Spatial or fused bilinear sampling](../docs/performance.md), run `./viewport --pipeline ase`, `./viewport --pipeline metalfx` or `./viewport --pipeline linear`. Append `60` to pace submissions at 60 fps.
+
 | Key | World | HUD | Export | Median | p95 |
 |---|---|---|---|---:|---:|
 | 1 | 1080p → ASE | 1080p before scaling | `full.png` | 11.40 ms | 16.12 ms |

@@ -1,0 +1,21 @@
+GPU -> ASE -> GPU 1080p to 4K, 120/120 center pixels verified, 64-bit events
+held input for 5 ms: timeout + busy + unsignaled output verified
+submit only p50 0.130 ms p95 0.460 ms
+System-wide deltas over 0.7557 s (includes process startup and exit)
+ScalerUsage_0=120 ScalerLoad_0=995459072
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=7406608
+DEV073=9150056
+DEV127=18242952
+DEV128=18242952
+CLK183=10877704
+CLK188=0
+PWR295=10723784
+PWR296=9078288
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=183064032 nJ (242.26 mW)
+GPUPH non-OFF=46.26%
+scaler0 0 IRQs=120
+scaler1 0 IRQs=0

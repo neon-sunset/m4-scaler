@@ -1,0 +1,63 @@
+Transform 0 status=00000000 1234
+Transform 1 status=00000000 3412
+Transform 2 status=00000000 2143
+Transform 3 status=00000000 4321
+Transform 4 status=00000000 3142
+Transform 5 status=00000000 4231
+Transform 6 status=00000000 1324
+Transform 7 status=00000000 2413
+crop status=00000000 correct_inside=9216/9216 writes_outside=0
+bottom-right hist mode=0 status=e00002c2 count=0
+bottom-right hist mode=1 status=00000000 count=128 R:96=1536, G:96=1536, B:96=1536,
+bottom-right hist mode=2 status=00000000 count=128 R: G: B:
+DirectionalScalingEnable status=00000000 changed=40867 nearest=18602 untouched=0 samples=ff000000,ff979797
+DisablePseudoLinearScaling status=00000000 changed=44075 nearest=16514 untouched=0 samples=ff000000,ff808080
+EdgeMirroring status=00000000 changed=0 nearest=16637 untouched=0 samples=ff000000,ff979797
+EnhanceEnable status=e00002c2
+FilmGrainEnable status=e00002c2
+FixUpscaling status=00000000 changed=64962 nearest=562 untouched=0 samples=ff000000,ffc5c5c5
+ForceMaxSpeed status=00000000 changed=0 nearest=16637 untouched=0 samples=ff000000,ff979797
+HDREnable status=00000000 changed=0 nearest=16637 untouched=0 samples=ff000000,ff979797
+ITUVariantCSCEnable status=00000000 changed=0 nearest=16637 untouched=0 samples=ff000000,ff979797
+NearestFilter status=00000000 changed=0 nearest=16637 untouched=0 samples=ff000000,ff979797
+NoiseEstimationEnable status=00000000 changed=0 nearest=16637 untouched=0 samples=ff000000,ff979797
+PixelAveraging status=00000000 changed=0 nearest=16637 untouched=0 samples=ff000000,ff979797
+ReadOnly status=00000000 changed=65536 nearest=0 untouched=65536 samples=cdcdcdcd,cdcdcdcd
+SymmetricScaling status=00000000 changed=0 nearest=16637 untouched=0 samples=ff000000,ff979797
+alpha status=00000000 changed=0 nearest=16637 untouched=0 samples=ff000000,ff979797
+border status=e00002c7
+control status=00000000 changed=0 nearest=16637 untouched=0 samples=ff000000,ff979797
+dither status=00000000 changed=0 nearest=16637 untouched=0 samples=ff000000,ff979797
+solid status=00000000 changed=65536 nearest=0 untouched=0 samples=ffc08040,ffc08040
+zero status=00000000 changed=0 nearest=16637 untouched=0 samples=ff000000,ff979797
+16x16->32x32 plain=00000000/77777777 dir=e00002c2
+31x32->62x64 plain=00000000/77777777 dir=e00002c2
+32x32->64x64 plain=00000000/77777777 dir=00000000/77777777
+32x32->65x65 plain=00000000/77777777 dir=00000000/77777777
+64x64->64x64 plain=00000000/77777777 dir=00000000/77777777
+64x64->32x32 plain=00000000/77777777 dir=e00002c2
+64x64->64x128 plain=00000000/77777777 dir=00000000/77777777
+64x64->128x64 plain=00000000/77777777 dir=00000000/77777777
+64x64->128x256 plain=00000000/77777777 dir=00000000/77777777
+64x64->256x128 plain=00000000/77777777 dir=00000000/77777777
+64x64->256x256 plain=00000000/77777777 dir=00000000/77777777
+64x64->512x512 plain=00000000/77777777 dir=e00002c2
+64x64->576x576 plain=e00002c2 dir=e00002c2
+512x512->64x128 plain=00000000/77777777 dir=e00002c2
+512x512->64x64 plain=e00002c2 dir=e00002c2
+640x360->1920x1080 plain=00000000/77777777 dir=00000000/77777777
+1280x720->1920x1080 plain=00000000/77777777 dir=00000000/77777777
+1280x720->3840x2160 plain=00000000/77777777 dir=00000000/77777777
+2560x1440->3840x2160 plain=00000000/77777777 dir=00000000/77777777
+1920x1080->3840x2160 plain=00000000/77777777 dir=00000000/77777777
+128->64 default set=00000000 transfer=00000000 64 64 64 64 64 56 184 197 192 192 192 192
+128->64 center set=00000000 transfer=00000000 64 64 64 64 64 64 192 192 192 192 192 192
+128->64 blur set=00000000 transfer=00000000 64 64 64 64 64 64 184 192 192 192 192 192
+128->128 default set=00000000 transfer=00000000 64 64 64 64 64 64 192 192 192 192 192 192
+128->128 center set=00000000 transfer=00000000 64 64 64 64 64 64 192 192 192 192 192 192
+128->128 blur set=00000000 transfer=00000000 64 64 64 64 64 115 171 192 192 192 192 192
+128->256 default set=00000000 transfer=00000000 64 64 64 59 64 146 192 193 192 192 192 192
+128->256 center set=00000000 transfer=00000000 64 64 64 64 64 192 192 192 192 192 192 192
+128->256 blur set=00000000 transfer=00000000 64 64 64 89 115 171 184 192 192 192 192 192
+replication ramp match=65536/65536 worst=0
+replication high match=16641/65536 worst=49

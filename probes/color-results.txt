@@ -1,0 +1,111 @@
+$ ./observe ./color sdr
+BGRA->420v untagged B=41,241,110 G=145,54,34 R=81,90,241 differing=173/512 max_delta=1
+round trip untagged B=0,0,255 G=1,255,1 R=255,0,0 differing=414/512 max_delta=2
+BGRA->420v 601 B=41,241,110 G=145,54,34 R=81,90,241 differing=173/512 max_delta=1
+round trip 601 B=0,0,255 G=1,255,1 R=255,0,0 differing=414/512 max_delta=2
+BGRA->420v 709 B=32,241,118 G=173,41,26 R=63,102,241 differing=166/512 max_delta=1
+round trip 709 B=1,0,255 G=0,255,0 R=255,0,0 differing=392/512 max_delta=2
+BGRA->420v 2020 B=29,241,119 G=164,47,25 R=74,97,241 differing=185/512 max_delta=1
+round trip 2020 B=0,0,255 G=0,254,0 R=255,0,1 differing=394/512 max_delta=2
+BGRA remap=0 B=0,0,255 G=0,255,0 R=255,0,0 differing=0/512 max_delta=0
+BGRA remap=1 B=255,255,0 G=255,0,255 R=0,255,255 differing=0/512 max_delta=0
+BGRA remap=2 B=29,29,29 G=150,150,150 R=76,76,76 differing=2/512 max_delta=1
+BGRA remap=3 B=85,85,85 G=85,85,85 R=85,85,85 differing=0/512 max_delta=0
+BGRA remap=4 B=226,226,226 G=105,105,105 R=179,179,179 differing=15/512 max_delta=1
+709->untagged vs source B=0,0,255 G=0,255,0 R=255,0,0 differing=504/512 max_delta=11
+709->709 vs source B=0,0,255 G=0,255,0 R=255,0,0 differing=0/512 max_delta=0
+709->P3 vs source B=0,0,243 G=106,251,67 R=231,45,32 differing=504/512 max_delta=106
+709->2020 vs source B=51,26,241 G=145,244,74 R=201,65,31 differing=504/512 max_delta=154
+System-wide deltas over 0.1793 s (includes process startup and exit)
+ScalerUsage_0=17 ScalerLoad_0=8912896
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=4247704
+DEV073=4393952
+DEV127=4394040
+DEV128=4394104
+CLK183=151224
+CLK188=0
+PWR295=132936
+PWR296=0
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=15336539 nJ (85.55 mW)
+GPUPH non-OFF=10.40%
+scaler0 0 IRQs=17
+scaler1 0 IRQs=0
+$ ./observe ./color fp16
+RGBA16F 2x input: -0.25 0 0.18 0.5 1 2 4 8
+to RGBA16F tagged=0 dir=0 -0.25 0 0.18005 0.5 1 2 2 2
+to RGBA16F tagged=0 dir=1 -0.25 0 0.18005 0.5 1 2 2 2
+to BGRA tagged=0 dir=0 0 0 46 128 255 255 255 255
+to BGRA tagged=0 dir=1 0 0 46 128 255 255 255 255
+to RGBA16F tagged=1 dir=0 -0.25 0 0.18005 0.5 1 2 2 2
+to RGBA16F tagged=1 dir=1 -0.25 0 0.18005 0.5 1 2 2 2
+to BGRA tagged=1 dir=0 0 255 255 255 255 255 255 255
+to BGRA tagged=1 dir=1 0 255 255 255 255 255 255 255
+System-wide deltas over 0.0114 s (includes process startup and exit)
+ScalerUsage_0=8 ScalerLoad_0=4194304
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=297096
+DEV073=336600
+DEV127=360664
+DEV128=360656
+CLK183=66768
+CLK188=0
+PWR295=54760
+PWR296=23552
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=1379179 nJ (121.02 mW)
+GPUPH non-OFF=18.73%
+scaler0 0 IRQs=8
+scaler1 0 IRQs=0
+$ ./observe ./color hdr
+PQ input nits 0 0.1 1 10 30 50 100 203 300 400 600 1000 1500 2000 4000 10000
+x420->420v 1x PQ plain 16 16 17 20 27 31 37 46 53 59 68 84 99 112 152 233
+x420->420v 1x PQ HDREnable-only 16 16 17 20 27 31 37 46 53 59 68 84 99 112 152 233
+x420->420v 1x PQ op=1 panel=100 generator=-17000 bytes=48416 16 19 38 93 144 177 235 255 255 255 255 255 255 255 255 255
+x420->420v 1x PQ op=3 panel=100 generator=-17000 bytes=48416 16 18 29 70 103 122 149 178 193 204 219 235 247 255 255 255
+x420->420v 1x PQ op=3 panel=400 generator=-17000 bytes=48416 16 17 22 49 73 89 114 145 165 180 204 235 255 255 255 255
+x420->420v 1x HLG-retag op=3 panel=100 generator=-17000 bytes=48416 16 26 56 109 141 157 181 211 231 248 255 255 255 255 255 255
+System-wide deltas over 0.0116 s (includes process startup and exit)
+ScalerUsage_0=6 ScalerLoad_0=786432
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=314704
+DEV073=363112
+DEV127=363152
+DEV128=363160
+CLK183=50032
+CLK188=0
+PWR295=44056
+PWR296=0
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=768880 nJ (66.17 mW)
+GPUPH non-OFF=9.33%
+scaler0 0 IRQs=6
+scaler1 0 IRQs=0
+$ ./observe ./color combined
+PQ input nits 0 0.1 1 10 30 50 100 203 300 400 600 1000 1500 2000 4000 10000
+x420->420v 2x PQ op=3 panel=100 generator=-17000 bytes=48416 16 18 29 70 103 122 149 178 193 204 219 235 247 255 255 255
+System-wide deltas over 0.0093 s (includes process startup and exit)
+ScalerUsage_0=1 ScalerLoad_0=524288
+ScalerUsage_1=0 ScalerLoad_1=0
+DEV072=294336
+DEV073=297784
+DEV127=309640
+DEV128=309640
+CLK183=15856
+CLK188=0
+PWR295=13848
+PWR296=11744
+PWR337=0
+PWR338=0
+MSR=0 mJ (no change)
+GPU Energy=0 nJ (no change)
+GPUPH non-OFF=0.00%
+scaler0 0 IRQs=1
+scaler1 0 IRQs=0

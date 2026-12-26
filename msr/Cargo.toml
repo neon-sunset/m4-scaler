@@ -1,0 +1,6 @@
+[package]
+name = "msr-scaler"
+version = "0.1.0"
+edition = "2024"
+description = "Experimental macOS IOSurface scaler with asynchronous Metal synchronization"
+publish = false

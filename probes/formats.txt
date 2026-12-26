@@ -1,0 +1,32 @@
+BGRA plain=64/192 dir=64/192 enhance=scale:e00002c2
+RGBA allocation failed
+ARGB plain=in:e00002c7 dir=in:e00002c7 enhance=in:e00002c7
+ABGR allocation failed
+l10r plain=65/193 dir=65/193 enhance=scale:e00002c2
+w30r plain=65/193 dir=65/193 enhance=scale:e00002c2
+w40a plain=65/193 dir=65/193 enhance=scale:e00002c2
+w40m plain=in:e00002c7 dir=in:e00002c7 enhance=in:e00002c7
+l64r plain=65/193 dir=65/193 enhance=scale:e00002c2
+RGhA plain=64/192 dir=64/192 enhance=scale:e00002c2
+RGfA plain=in:e00002c7 dir=in:e00002c7 enhance=in:e00002c7
+L565 allocation failed
+L008 plain=in:e00002c2 dir=in:e00002c2 enhance=in:e00002c2
+L010 plain=in:e00002c2 dir=in:e00002c2 enhance=in:e00002c2
+L012 plain=in:e00002c2 dir=in:e00002c2 enhance=in:e00002c2
+L016 plain=in:e00002c2 dir=in:e00002c2 enhance=in:e00002c2
+L00h plain=in:e00002c2 dir=in:e00002c2 enhance=in:e00002c2
+2vuy plain=in:e00002c7 dir=in:e00002c7 enhance=in:e00002c7
+yuvs plain=64/192 dir=64/192 enhance=64/192
+y420 plain=in:e00002c7 dir=in:e00002c7 enhance=in:e00002c7
+420v plain=64/192 dir=64/192 enhance=64/192
+420f plain=64/192 dir=64/192 enhance=64/192
+422v plain=64/192 dir=64/192 enhance=64/192
+422f plain=64/192 dir=64/192 enhance=64/192
+444v plain=64/192 dir=64/192 enhance=64/192
+444f plain=64/192 dir=64/192 enhance=64/192
+x420 plain=65/193 dir=65/193 enhance=65/193
+xf20 plain=65/193 dir=65/193 enhance=65/193
+x422 plain=65/193 dir=65/193 enhance=65/193
+xf22 plain=65/193 dir=65/193 enhance=65/193
+x444 plain=65/193 dir=65/193 enhance=65/193
+xf44 plain=65/193 dir=65/193 enhance=65/193

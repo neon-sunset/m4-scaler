@@ -68,7 +68,7 @@ Driver usage and interrupt deltas matched the number of submitted transfers in a
 
 The [initial run](initial-run.txt) predates the two 4× cases. It measured 281.77 and 562.61 fps for one and two directional streams. Two of those 57 trials recorded one or two extra interrupts, so the counters can include other work on the Mac.
 
-The PWR channels are raw counter deltas. The MSR energy channel stayed flat even during sustained work. System GPU activity includes unrelated processes. Neither 0.18 W nor exactly 0% GPU can be established from this data.
+The PWR channels are raw counter deltas. The MSR energy channel stayed flat during this suite. Later [renderer trials](docs/performance.md) saw occasional changes that did not line up with the transfers. System GPU activity includes unrelated processes. Neither 0.18 W nor exactly 0% GPU can be established from this data.
 
 ## Calling the scaler
 

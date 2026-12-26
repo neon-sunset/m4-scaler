@@ -1,0 +1,72 @@
+NV12 640x360 -> 1280x720 HCU bytes=1044 count=5 payload=940
+fram 568
+fran 4
+frao 20
+frap 288
+fraq 60
+occupied=988
+HCU directional enhance estimate valid value activity maxH1 maxV1
+0 0 0 0 0 0 0 0 0
+0 1 0 0 0 0 0 0 0
+0 0 1 0 0 0 0 0 0
+0 1 1 0 0 0 0 0 0
+0 0 0 1 0 0 0 0 0
+0 1 0 1 0 0 0 0 0
+0 0 1 1 0 0 0 0 0
+0 1 1 1 0 0 0 0 0
+1 0 0 0 0 0 230400 0 0
+1 1 0 0 0 0 230400 0 0
+1 0 1 0 208884 230400 230400 101580 98495
+1 1 1 0 208884 230400 230400 101580 98495
+1 0 0 1 0 0 230400 0 0
+1 1 0 1 0 0 230400 0 0
+1 0 1 1 208884 230400 230400 101580 98495
+1 1 1 1 208884 230400 230400 101580 98495
+pattern valid value activity maxH1 maxV1 sumHV0 H1[7] V1[7] read_only_changed_bytes
+flat 0 230400 0 0 0 0 0 0 0
+vertical 208884 230400 230400 205668 0 0 208884 0 0
+horizontal 208884 230400 230400 0 205668 0 0 208884 0
+noise 187739 206447 230400 688236 663432 4294967295 186529 186379 0
+grain 208884 230400 230400 101580 98495 4294967295 199915 199642 0
+zoom strength=0.00 changed_from_zero=0/921600
+zoom strength=0.25 changed_from_zero=681386/921600
+zoom strength=0.50 changed_from_zero=793245/921600
+zoom strength=0.75 changed_from_zero=818724/921600
+zoom strength=1.00 changed_from_zero=831897/921600
+frame pattern hcu_changed Y_changed_with_feedback
+0 grain 0 0
+1 grain 1 468404
+2 grain 1 468404
+3 grain 1 468404
+4 grain 1 468404
+5 grain 1 468404
+6 grain 1 468404
+7 grain 1 468404
+8 grain 1 468404
+9 grain 1 468404
+10 grain 1 468404
+11 grain 1 468404
+12 grain 1 455616
+13 grain 1 455616
+14 grain 1 455616
+15 grain 1 455616
+16 grain 1 455616
+17 grain 1 455616
+18 grain 1 455616
+19 grain 1 455616
+20 grain 1 455616
+21 grain 1 455616
+22 grain 1 542715
+23 grain 1 542715
+24 grain 1 542715
+25 grain 1 542715
+26 grain 1 542715
+27 grain 1 542715
+28 grain 1 542715
+29 grain 1 542715
+30 grain 1 542715
+31 grain 1 542715
+32 vertical 1 56880
+33 vertical 1 113760
+34 vertical 1 113760
+35 vertical 1 113760
